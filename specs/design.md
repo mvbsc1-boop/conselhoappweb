@@ -4,6 +4,8 @@
 
 A API será responsável por fornecer ao front-end os dados necessários para exibir as informações do Conselho de Classe.
 
+O contrato de autenticação, rotas, permissões, modelos, validações, erros e fluxos está detalhado em [`docs/api.md`](../docs/api.md).
+
 O front-end solicita as informações necessárias e a API retorna os dados organizados. Dessa forma, o front-end fica responsável pela apresentação das informações, enquanto a API fornece os dados que serão exibidos.
 
 ### 1.1 Dados do conselho

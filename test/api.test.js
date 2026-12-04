@@ -1,0 +1,408 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const test = require("node:test");
+
+process.env.ADMIN_EMAIL = "coordenador@conselho.local";
+process.env.ADMIN_PASSWORD = "Conselho123!";
+
+const { createApiServer, createInitialDatabase } = require("../server");
+
+async function setup(t) {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "conselho-api-"));
+  const databasePath = path.join(directory, "database.sqlite");
+  let server = createApiServer({ databasePath });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  let baseUrl = `http://127.0.0.1:${server.address().port}/api/v1`;
+  t.after(async () => {
+    await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+    fs.rmSync(directory, { recursive: true, force: true });
+  });
+  async function restart() {
+    await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+    server = createApiServer({ databasePath });
+    await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+    baseUrl = `http://127.0.0.1:${server.address().port}/api/v1`;
+    return baseUrl;
+  }
+  return { get baseUrl() { return baseUrl; }, restart };
+}
+
+test("importa os dados JSON legados para SQLite sem apagar o arquivo original", async (t) => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "conselho-migration-"));
+  const legacyJsonPath = path.join(directory, "database.json");
+  const databasePath = path.join(directory, "database.sqlite");
+  const legacy = createInitialDatabase();
+  legacy.classes.push({
+    id: "legacy-class",
+    name: "Turma legada",
+    active: true,
+    teacherIds: [],
+    createdAt: new Date().toISOString()
+  });
+  fs.writeFileSync(legacyJsonPath, JSON.stringify(legacy), "utf8");
+
+  const server = createApiServer({ databasePath, legacyJsonPath });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  t.after(async () => {
+    await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+    fs.rmSync(directory, { recursive: true, force: true });
+  });
+
+  const baseUrl = `http://127.0.0.1:${server.address().port}/api/v1`;
+  const token = await login(baseUrl, "coordenador@conselho.local", "Conselho123!");
+  const classes = await request(baseUrl, "/classes", { token });
+  assert.equal(classes.body.data[0].name, "Turma legada");
+  assert.equal(fs.existsSync(legacyJsonPath), true);
+});
+
+test("cadastro público cria apenas conta de professor que pode autenticar", async (t) => {
+  const { baseUrl } = await setup(t);
+  const pageResponse = await fetch(baseUrl.replace("/api/v1", "/"));
+  const loginPage = await pageResponse.text();
+  assert.equal(pageResponse.status, 200);
+  assert.match(loginPage, /id="loginForm"/);
+  assert.match(loginPage, /id="registerForm"/);
+
+  const registration = await request(baseUrl, "/auth/register", {
+    method: "POST",
+    body: {
+      name: "Professora Nova",
+      email: "nova.professora@escola.test",
+      password: "SenhaSegura123!",
+      passwordConfirmation: "SenhaSegura123!",
+      role: "coordinator"
+    }
+  });
+  assert.equal(registration.status, 201);
+  assert.equal(registration.body.user.role, "teacher");
+  assert.equal("passwordHash" in registration.body.user, false);
+
+  const token = await login(baseUrl, "nova.professora@escola.test", "SenhaSegura123!");
+  const profile = await request(baseUrl, "/auth/me", { token });
+  assert.equal(profile.body.role, "teacher");
+
+  const duplicate = await request(baseUrl, "/auth/register", {
+    method: "POST",
+    body: {
+      name: "Outra Professora",
+      email: "nova.professora@escola.test",
+      password: "SenhaSegura123!",
+      passwordConfirmation: "SenhaSegura123!"
+    }
+  });
+  assert.equal(duplicate.status, 409);
+
+  const mismatch = await request(baseUrl, "/auth/register", {
+    method: "POST",
+    body: {
+      name: "Professora",
+      email: "senhas@escola.test",
+      password: "SenhaSegura123!",
+      passwordConfirmation: "SenhaDiferente123!"
+    }
+  });
+  assert.equal(mismatch.status, 422);
+});
+
+test("qualquer conta autenticada pode consultar todas as turmas e conselhos sem ganhar permissões de edição", async (t) => {
+  const { baseUrl } = await setup(t);
+  const coordinatorToken = await login(baseUrl, "coordenador@conselho.local", "Conselho123!");
+  const classroom = await request(baseUrl, "/classes", {
+    method: "POST",
+    token: coordinatorToken,
+    body: { name: "Turma visível" }
+  });
+  const student = await request(baseUrl, `/classes/${classroom.body.id}/students`, {
+    method: "POST",
+    token: coordinatorToken,
+    body: { name: "Aluno visível" }
+  });
+  const council = await request(baseUrl, "/councils", {
+    method: "POST",
+    token: coordinatorToken,
+    body: { classId: classroom.body.id, schoolYear: 2026, term: 1 }
+  });
+  await request(baseUrl, "/auth/register", {
+    method: "POST",
+    body: {
+      name: "Conta pública",
+      email: "publica@escola.test",
+      password: "SenhaSegura123!",
+      passwordConfirmation: "SenhaSegura123!"
+    }
+  });
+  const publicToken = await login(baseUrl, "publica@escola.test", "SenhaSegura123!");
+  const publicProfile = await request(baseUrl, "/auth/me", { token: publicToken });
+  assert.deepEqual(publicProfile.body.assignedClassIds, []);
+
+  const classes = await request(baseUrl, "/classes", { token: publicToken });
+  assert.equal(classes.body.data.some((entry) => entry.id === classroom.body.id), true);
+  const councils = await request(baseUrl, "/councils", { token: publicToken });
+  assert.equal(councils.body.data.some((entry) => entry.id === council.body.id), true);
+  const dashboard = await request(baseUrl, `/councils/${council.body.id}/dashboard`, { token: publicToken });
+  assert.equal(dashboard.body.studentCounts.total, 1);
+  const councilStudents = await request(baseUrl, `/councils/${council.body.id}/students`, {
+    token: publicToken
+  });
+  assert.equal(councilStudents.body.data[0].student.name, "Aluno visível");
+  const studentDetail = await request(
+    baseUrl,
+    `/councils/${council.body.id}/students/${student.body.id}`,
+    { token: publicToken }
+  );
+  assert.equal(studentDetail.body.student.name, "Aluno visível");
+
+  const evaluationUpdate = await request(
+    baseUrl,
+    `/councils/${council.body.id}/students/${student.body.id}/my-evaluation`,
+    {
+      method: "PUT",
+      token: publicToken,
+      body: {
+        scores: {
+          attendance: 3,
+          participation: 3,
+          assignments: 3,
+          organization: 3,
+          conduct: 3,
+          relationships: 3,
+          autonomy: 3
+        }
+      }
+    }
+  );
+  assert.equal(evaluationUpdate.status, 403);
+});
+
+async function request(baseUrl, route, { method = "GET", token, body } = {}) {
+  const response = await fetch(`${baseUrl}${route}`, {
+    method,
+    headers: {
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(body ? { "Content-Type": "application/json" } : {})
+    },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  return {
+    status: response.status,
+    body: response.status === 204 ? null : await response.json()
+  };
+}
+
+async function login(baseUrl, email, password) {
+  const result = await request(baseUrl, "/auth/login", {
+    method: "POST",
+    body: { email, password }
+  });
+  assert.equal(result.status, 200);
+  return result.body.accessToken;
+}
+
+test("coordenador cadastra turma, professor, alunos e abre conselho", async (t) => {
+  const context = await setup(t);
+  let { baseUrl } = context;
+  const token = await login(baseUrl, "coordenador@conselho.local", "Conselho123!");
+
+  const teacher = await request(baseUrl, "/users", {
+    method: "POST",
+    token,
+    body: { name: "Professora Exemplo", email: "professora@escola.test", password: "Professor123!" }
+  });
+  assert.equal(teacher.status, 201);
+  assert.equal(teacher.body.role, "teacher");
+  assert.equal("passwordHash" in teacher.body, false);
+
+  const classroom = await request(baseUrl, "/classes", {
+    method: "POST",
+    token,
+    body: { name: "2º INFO A" }
+  });
+  assert.equal(classroom.status, 201);
+
+  const assigned = await request(baseUrl, `/classes/${classroom.body.id}/teachers/${teacher.body.id}`, {
+    method: "PUT",
+    token
+  });
+  assert.equal(assigned.status, 200);
+  const assignedTeachers = await request(baseUrl, `/classes/${classroom.body.id}/teachers`, { token });
+  assert.equal(assignedTeachers.body.data[0].id, teacher.body.id);
+
+  const student = await request(baseUrl, `/classes/${classroom.body.id}/students`, {
+    method: "POST",
+    token,
+    body: { name: "Estudante Exemplo" }
+  });
+  assert.equal(student.status, 201);
+
+  const council = await request(baseUrl, "/councils", {
+    method: "POST",
+    token,
+    body: { classId: classroom.body.id, schoolYear: 2026, term: 2 }
+  });
+  assert.equal(council.status, 201);
+  assert.equal(council.body.status, "open");
+
+  await request(baseUrl, `/councils/${council.body.id}/close`, {
+    method: "POST",
+    token
+  });
+  const otherClass = await request(baseUrl, "/classes", {
+    method: "POST",
+    token,
+    body: { name: "2º INFO B" }
+  });
+  await request(baseUrl, `/students/${student.body.id}`, {
+    method: "PATCH",
+    token,
+    body: { name: "Nome atualizado", classId: otherClass.body.id }
+  });
+  baseUrl = await context.restart();
+  const newToken = await login(baseUrl, "coordenador@conselho.local", "Conselho123!");
+  const historicalRecord = await request(
+    baseUrl,
+    `/councils/${council.body.id}/students/${student.body.id}`,
+    { token: newToken }
+  );
+  assert.equal(historicalRecord.status, 200);
+  assert.equal(historicalRecord.body.student.name, "Estudante Exemplo");
+  assert.equal(historicalRecord.body.class.name, "2º INFO A");
+});
+
+test("professor salva avaliação e média coloca aluno em atenção automaticamente", async (t) => {
+  const { baseUrl } = await setup(t);
+  const coordinatorToken = await login(baseUrl, "coordenador@conselho.local", "Conselho123!");
+  const teacher = await request(baseUrl, "/users", {
+    method: "POST",
+    token: coordinatorToken,
+    body: { name: "Professor Exemplo", email: "professor@escola.test", password: "Professor123!" }
+  });
+  const classroom = await request(baseUrl, "/classes", {
+    method: "POST",
+    token: coordinatorToken,
+    body: { name: "1º ADM A" }
+  });
+  const assignment = await request(baseUrl, `/classes/${classroom.body.id}/teachers/${teacher.body.id}`, {
+    method: "PUT",
+    token: coordinatorToken
+  });
+  assert.equal(assignment.status, 200, JSON.stringify(assignment.body));
+  const assignedTeachers = await request(baseUrl, `/classes/${classroom.body.id}/teachers`, {
+    token: coordinatorToken
+  });
+  assert.equal(assignedTeachers.body.data[0]?.id, teacher.body.id, JSON.stringify(assignedTeachers.body));
+  const student = await request(baseUrl, `/classes/${classroom.body.id}/students`, {
+    method: "POST",
+    token: coordinatorToken,
+    body: { name: "Aluno em acompanhamento" }
+  });
+  const council = await request(baseUrl, "/councils", {
+    method: "POST",
+    token: coordinatorToken,
+    body: { classId: classroom.body.id, schoolYear: 2026, term: 1 }
+  });
+  const teacherToken = await login(baseUrl, "professor@escola.test", "Professor123!");
+
+  const scores = {
+    attendance: 2,
+    participation: 2,
+    assignments: 2,
+    organization: 2,
+    conduct: 2,
+    relationships: 2,
+    autonomy: 2
+  };
+  const saved = await request(
+    baseUrl,
+    `/councils/${council.body.id}/students/${student.body.id}/my-evaluation`,
+    { method: "PUT", token: teacherToken, body: { scores, observation: "Precisa de acompanhamento." } }
+  );
+  assert.equal(saved.status, 200);
+
+  const listing = await request(baseUrl, `/councils/${council.body.id}/students?status=attention`, {
+    token: teacherToken
+  });
+  assert.equal(listing.body.data.length, 1);
+  assert.equal(listing.body.data[0].average, 2);
+  assert.equal(listing.body.data[0].status, "attention");
+
+  const referral = await request(
+    baseUrl,
+    `/councils/${council.body.id}/students/${student.body.id}/referral`,
+    { method: "PUT", token: coordinatorToken, body: { type: "pedagogical_follow_up" } }
+  );
+  assert.equal(referral.status, 200, JSON.stringify(referral.body));
+  assert.equal(referral.body.type, "pedagogical_follow_up");
+});
+
+test("API rejeita notas inválidas e impede edição após fechar o conselho", async (t) => {
+  const { baseUrl } = await setup(t);
+  const coordinatorToken = await login(baseUrl, "coordenador@conselho.local", "Conselho123!");
+  const teacher = await request(baseUrl, "/users", {
+    method: "POST",
+    token: coordinatorToken,
+    body: { name: "Professora", email: "teacher@escola.test", password: "Professor123!" }
+  });
+  const classroom = await request(baseUrl, "/classes", {
+    method: "POST",
+    token: coordinatorToken,
+    body: { name: "3º INFO A" }
+  });
+  await request(baseUrl, `/classes/${classroom.body.id}/teachers/${teacher.body.id}`, {
+    method: "PUT",
+    token: coordinatorToken
+  });
+  const student = await request(baseUrl, `/classes/${classroom.body.id}/students`, {
+    method: "POST",
+    token: coordinatorToken,
+    body: { name: "Estudante" }
+  });
+  const council = await request(baseUrl, "/councils", {
+    method: "POST",
+    token: coordinatorToken,
+    body: { classId: classroom.body.id, schoolYear: 2026, term: 3 }
+  });
+  const teacherToken = await login(baseUrl, "teacher@escola.test", "Professor123!");
+  const invalidScores = {
+    attendance: 6,
+    participation: 2,
+    assignments: 2,
+    organization: 2,
+    conduct: 2,
+    relationships: 2,
+    autonomy: 2
+  };
+  const invalid = await request(
+    baseUrl,
+    `/councils/${council.body.id}/students/${student.body.id}/my-evaluation`,
+    { method: "PUT", token: teacherToken, body: { scores: invalidScores } }
+  );
+  assert.equal(invalid.status, 422, JSON.stringify(invalid.body));
+
+  const teacherClose = await request(baseUrl, `/councils/${council.body.id}/close`, {
+    method: "POST",
+    token: teacherToken
+  });
+  assert.equal(teacherClose.status, 403);
+
+  const closed = await request(baseUrl, `/councils/${council.body.id}/close`, {
+    method: "POST",
+    token: coordinatorToken
+  });
+  assert.equal(closed.status, 200);
+  const editAfterClose = await request(
+    baseUrl,
+    `/councils/${council.body.id}/students/${student.body.id}/my-evaluation`,
+    { method: "PUT", token: teacherToken, body: { scores: { ...invalidScores, attendance: 3 } } }
+  );
+  assert.equal(editAfterClose.status, 409);
+  assert.equal(editAfterClose.body.error.code, "COUNCIL_CLOSED");
+
+  const referralAfterClose = await request(
+    baseUrl,
+    `/councils/${council.body.id}/students/${student.body.id}/referral`,
+    { method: "PUT", token: coordinatorToken, body: { type: "contact_guardians" } }
+  );
+  assert.equal(referralAfterClose.status, 409);
+});

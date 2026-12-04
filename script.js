@@ -7,50 +7,45 @@ const criteria = [
   "Relacionamento com colegas",
   "Autonomia"
 ];
-
-const students = [
-  ["Ana Beatriz Costa","Ana","AB",4.2,"avaliado","Acompanhamento pedagógico",["4,5","4,0","4,3","4,1","4,2","4,0","4,3"]],
-  ["Carlos Eduardo Lima","Carlos","CE",2.3,"atencao","Conversa com responsáveis",["2,8","2,1","2,0","2,5","2,2","2,4","2,1"]],
-  ["Davi Henrique Souza","Davi","DH",3.9,"avaliado","Aprovado sem ressalvas",["4,0","3,8","4,2","3,7","4,1","3,9","3,6"]],
-  ["Gabriel Santos","Gabriel","GS",0,"pendente","Não definido",["0","0","0","0","0","0","0"]],
-  ["Isabella Martins","Isabella","IM",4.5,"avaliado","Aprovado sem ressalvas",["4,7","4,4","4,6","4,3","4,5","4,6","4,4"]],
-  ["João Pedro Alves","João","JP",2.1,"atencao","Reforço em disciplina específica",["2,0","2,3","1,8","2,2","2,4","2,0","2,0"]],
-  ["Larissa Oliveira","Larissa","LO",3.6,"avaliado","Aprovado sem ressalvas",["3,8","3,5","3,7","3,4","3,6","3,8","3,4"]],
-  ["Lucas Gabriel Rocha","Lucas","LR",3.2,"avaliado","Acompanhamento pedagógico",["3,4","3,0","3,5","3,1","3,3","3,2","2,9"]],
-  ["Maria Clara Ribeiro","Maria","MC",4.1,"avaliado","Aprovado sem ressalvas",["4,2","4,0","4,3","4,1","4,0","4,2","3,9"]],
-  ["Mariana Ferreira","Mariana","MF",2.4,"atencao","Conversa com responsáveis",["2,5","2,3","2,1","2,6","2,2","2,4","2,7"]],
-  ["Mateus Nascimento","Mateus","MN",3.7,"avaliado","Aprovado sem ressalvas",["3,9","3,6","3,8","3,5","3,7","3,9","3,5"]],
-  ["Pedro Henrique Dias","Pedro","PH",0,"pendente","Não definido",["0","0","0","0","0","0","0"]],
-  ["Rafael Augusto","Rafael","RA",3.4,"avaliado","Aprovado sem ressalvas",["3,5","3,3","3,6","3,2","3,4","3,5","3,3"]],
-  ["Sofia Almeida","Sofia","SA",4.3,"avaliado","Aprovado sem ressalvas",["4,4","4,2","4,5","4,1","4,3","4,4","4,2"]],
-  ["Thiago Barbosa","Thiago","TB",3.1,"avaliado","Acompanhamento pedagógico",["3,3","3,0","3,2","2,9","3,1","3,2","3,0"]],
-  ["Vitória Gomes","Vitória","VG",0,"pendente","Não definido",["0","0","0","0","0","0","0"]],
-  ["Camila Mendes","Camila","CM",4.2,"avaliado","Aprovado sem ressalvas",["4,3","4,1","4,4","4,0","4,2","4,3","4,1"]],
-  ["Enzo Carvalho","Enzo","EC",3.8,"avaliado","Aprovado sem ressalvas",["4,0","3,7","3,9","3,6","3,8","3,9","3,7"]],
-  ["Heitor Borges","Heitor","HB",3.5,"avaliado","Aprovado sem ressalvas",["3,6","3,4","3,7","3,3","3,5","3,6","3,4"]],
-  ["Luna Vieira","Luna","LV",4.0,"avaliado","Aprovado sem ressalvas",["4,1","3,9","4,2","3,8","4,0","4,1","3,9"]],
-  ["Nicolas Duarte","Nicolas","ND",2.8,"avaliado","Acompanhamento pedagógico",["3,0","2,7","2,9","2,6","2,8","2,9","2,7"]],
-  ["Otávio Ramos","Otávio","OR",0,"pendente","Não definido",["0","0","0","0","0","0","0"]],
-  ["Pietra Campos","Pietra","PC",3.9,"avaliado","Aprovado sem ressalvas",["4,0","3,8","4,1","3,7","3,9","4,0","3,8"]],
-  ["Samira Lopes","Samira","SL",3.3,"avaliado","Aprovado sem ressalvas",["3,4","3,2","3,5","3,1","3,3","3,4","3,2"]],
-  ["Arthur Moura","Arthur","AM",3.7,"avaliado","Acompanhamento pedagógico",["3,8","3,6","3,9","3,5","3,7","3,8","3,6"]],
-  ["Beatriz Cunha","Beatriz","BC",4.4,"avaliado","Aprovado sem ressalvas",["4,5","4,3","4,6","4,2","4,4","4,5","4,3"]],
-  ["Felipe Teixeira","Felipe","FT",3.0,"avaliado","Aprovado sem ressalvas",["3,1","2,9","3,2","2,8","3,0","3,1","2,9"]],
-  ["Giovana Nunes","Giovana","GN",3.6,"avaliado","Aprovado sem ressalvas",["3,7","3,5","3,8","3,4","3,6","3,7","3,5"]],
-  ["Henrique Pinto","Henrique","HP",2.9,"avaliado","Acompanhamento pedagógico",["3,0","2,8","3,1","2,7","2,9","3,0","2,8"]],
-  ["Júlia Freitas","Júlia","JF",4.1,"avaliado","Aprovado sem ressalvas",["4,2","4,0","4,3","3,9","4,1","4,2","4,0"]],
-  ["Kevin Moreira","Kevin","KM",3.4,"avaliado","Aprovado sem ressalvas",["3,5","3,3","3,6","3,2","3,4","3,5","3,3"]],
-  ["Melissa Correia","Melissa","MS",3.8,"avaliado","Aprovado sem ressalvas",["3,9","3,7","4,0","3,6","3,8","3,9","3,7"]]
+const criterionKeys = [
+  "attendance",
+  "participation",
+  "assignments",
+  "organization",
+  "conduct",
+  "relationships",
+  "autonomy"
 ];
 
-let currentCouncil = { classroom: "2º INFO A", term: "2º Bimestre" };
-const councilHistory = [
-  { classroom: "2º INFO A", term: "1º Bimestre", date: "18/04/2026" },
-  { classroom: "1º ADM B", term: "2º Bimestre", date: "06/07/2026" }
-];
+const students = [];
+let currentCouncil = null;
+const councilHistory = [];
+let currentUser = null;
+let currentDashboard = null;
+let availableClasses = [];
+let availableCouncils = [];
 
 function initials(name) { return name.split(" ").slice(0,2).map(p => p[0]).join(""); }
 function situationLabel(s) { return s === "atencao" ? "Em atenção" : s === "pendente" ? "Pendente" : "Avaliado"; }
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    "\"": "&quot;",
+    "'": "&#39;"
+  })[character]);
+}
+function formatAverage(value) {
+  return value === null || value === undefined ? "—" : Number(value).toFixed(1).replace(".", ",");
+}
+
+const referralLabels = {
+  no_concerns: "Aprovado sem ressalvas",
+  pedagogical_follow_up: "Acompanhamento pedagógico",
+  contact_guardians: "Conversa com responsáveis",
+  subject_remediation: "Reforço em disciplina específica"
+};
 
 function criterionAverages() {
   const evaluated = students.filter(student => student[4] !== "pendente");
@@ -61,11 +56,13 @@ function criterionAverages() {
   });
 }
 
-function renderCriterionCards() {
-  const averages = criterionAverages();
+function renderCriterionCards(apiAverages) {
+  const averages = apiAverages
+    ? criterionKeys.map(key => apiAverages[key])
+    : criterionAverages();
   document.getElementById("criteriaGrid").innerHTML = criteria.map((criterion, index) => {
     const average = averages[index];
-    return `<article class="criterion-card"><div class="criterion-top"><h3>${criterion}</h3><strong>${average.toFixed(1).replace(".",",")}<span>/5</span></strong></div><div class="progress"><i style="width:${average * 20}%"></i></div></article>`;
+    return `<article class="criterion-card"><div class="criterion-top"><h3>${criterion}</h3><strong>${formatAverage(average)}<span>/5</span></strong></div><div class="progress"><i style="width:${(average || 0) * 20}%"></i></div></article>`;
   }).join("");
 }
 
@@ -73,19 +70,22 @@ function renderDashboardSummary() {
   const evaluated = students.filter(student => student[4] !== "pendente");
   const pendingCount = students.length - evaluated.length;
   const attentionCount = students.filter(student => student[4] === "atencao").length;
-  const average = evaluated.length
+  const average = currentDashboard ? currentDashboard.classAverage : evaluated.length
     ? evaluated.reduce((total, student) => total + student[3], 0) / evaluated.length
     : null;
+  const counts = currentDashboard?.studentCounts;
 
-  document.getElementById("classAverage").innerHTML = `${average === null ? "—" : average.toFixed(1).replace(".",",")}<span>/5</span>`;
-  document.getElementById("evaluatedCount").textContent = evaluated.length;
-  document.getElementById("pendingCount").textContent = pendingCount;
-  document.getElementById("attentionCount").textContent = attentionCount;
-  document.querySelector('[data-filter="todos"] span').textContent = students.length;
-  document.querySelector('[data-filter="avaliado"] span').textContent = evaluated.length - attentionCount;
-  document.querySelector('[data-filter="pendente"] span').textContent = pendingCount;
-  document.querySelector('[data-filter="atencao"] span').textContent = attentionCount;
-  renderCriterionCards();
+  document.getElementById("classAverage").innerHTML = `${formatAverage(average)}<span>/5</span>`;
+  document.getElementById("evaluatedCount").textContent = counts ? counts.evaluated : evaluated.length;
+  document.getElementById("pendingCount").textContent = counts ? counts.pending : pendingCount;
+  document.getElementById("attentionCount").textContent = counts ? counts.attention : attentionCount;
+  document.querySelector('[data-filter="todos"] span').textContent = counts ? counts.total : students.length;
+  document.querySelector('[data-filter="avaliado"] span').textContent = counts
+    ? counts.evaluatedWithoutAttention
+    : evaluated.length - attentionCount;
+  document.querySelector('[data-filter="pendente"] span').textContent = counts ? counts.pending : pendingCount;
+  document.querySelector('[data-filter="atencao"] span').textContent = counts ? counts.attention : attentionCount;
+  renderCriterionCards(currentDashboard?.criteriaAverages);
 }
 
 let activeFilter = "todos";
@@ -98,8 +98,8 @@ function renderStudents() {
   });
   document.getElementById("studentTable").innerHTML = filtered.length ? filtered.slice(0,16).map(s => `
     <tr>
-      <td><div class="student-cell"><span class="student-avatar">${s[2]}</span><div><strong>${s[0]}</strong><span>Nº ${String(students.indexOf(s)+1).padStart(3,"0")}</span></div></div></td>
-      <td><span class="average">${s[3] ? s[3].toFixed(1).replace(".",",") : "—"}</span></td>
+      <td><div class="student-cell"><span class="student-avatar">${escapeHtml(s[2])}</span><div><strong>${escapeHtml(s[0])}</strong><span>Nº ${String(students.indexOf(s)+1).padStart(3,"0")}</span></div></div></td>
+      <td><span class="average">${formatAverage(s[4] === "pendente" ? null : s[3])}</span></td>
       <td><span class="situation ${s[4]}">${situationLabel(s[4])}</span></td>
       <td>${s[5] === "Não definido" ? '<span class="referral-badge">Não definido</span>' : s[5]}</td>
       <td><button class="action-link" data-student="${students.indexOf(s)}">Ver ficha</button></td>
@@ -117,27 +117,45 @@ document.getElementById("filterTabs").addEventListener("click", e => {
 });
 document.getElementById("studentSearch").addEventListener("input", renderStudents);
 
-function openStudent(index) {
+async function openStudent(index) {
   if (!currentCouncil) {
     showToast("Crie um conselho para consultar as fichas dos alunos.");
     return;
   }
   const s = students[index];
+  const token = sessionStorage.getItem(ACCESS_TOKEN_KEY);
+  const detail = await apiRequest(
+    `/councils/${currentCouncil.id}/students/${s.id}`,
+    { token }
+  );
   document.getElementById("modalAvatar").textContent = s[2];
   document.getElementById("studentModalTitle").textContent = s[0];
   document.getElementById("modalMeta").textContent = `${currentCouncil.classroom} • ${currentCouncil.term}`;
-  document.getElementById("modalAverage").textContent = s[3] ? s[3].toFixed(1).replace(".",",") : "—";
-  document.getElementById("referralSelect").value = s[5] === "Não definido" ? "Aprovado sem ressalvas" : s[5];
-  document.getElementById("modalCriteria").innerHTML = criteria.map((c,i) => `
-    <div class="criterion-row"><div><span>${c}</span><span>${s[6][i]} / 5</span></div><div class="progress"><i style="width:${parseFloat(s[6][i].replace(",","."))*20}%"></i></div></div>`).join("");
+  document.getElementById("modalAverage").textContent = formatAverage(detail.average);
+  document.getElementById("referralSelect").value = detail.referral?.type || "no_concerns";
+  document.getElementById("modalCriteria").innerHTML = criteria.map((criterion, index) => {
+    const value = detail.criteriaAverages[criterionKeys[index]];
+    const width = value === null ? 0 : value * 20;
+    return `<div class="criterion-row"><div><span>${escapeHtml(criterion)}</span><span>${formatAverage(value)} / 5</span></div><div class="progress"><i style="width:${width}%"></i></div></div>`;
+  }).join("");
   const observations = document.getElementById("modalObservations");
-  if (s[7]) {
-    observations.innerHTML = '<div class="observation-card"><strong>Avaliação registrada</strong><p></p></div>';
-    observations.querySelector("p").textContent = s[7];
+  observations.replaceChildren();
+  if (detail.observations.length) {
+    for (const observation of detail.observations) {
+      const card = document.createElement("div");
+      card.className = "observation-card";
+      const teacher = document.createElement("strong");
+      teacher.textContent = observation.teacherName;
+      const text = document.createElement("p");
+      text.textContent = observation.text;
+      card.append(teacher, text);
+      observations.append(card);
+    }
   } else {
-    observations.innerHTML = s[3] ? `
-    <div class="observation-card"><strong>Prof. João Silva</strong><p>O aluno demonstra participação adequada nas aulas e mantém boa relação com os colegas.</p></div>
-    <div class="observation-card"><strong>Prof. Maria Santos</strong><p>Apresenta bom desempenho geral. Recomenda-se manter o acompanhamento contínuo.</p></div>` : '<p style="color:#6b7280;font-size:12px">Nenhuma observação registrada.</p>';
+    const empty = document.createElement("p");
+    empty.className = "empty-observations";
+    empty.textContent = "Nenhuma observação registrada.";
+    observations.append(empty);
   }
   document.getElementById("studentModal").dataset.index = index;
   document.getElementById("studentModal").classList.add("open");
@@ -145,7 +163,7 @@ function openStudent(index) {
 
 document.getElementById("studentTable").addEventListener("click", e => {
   const button = e.target.closest("[data-student]");
-  if (button) openStudent(Number(button.dataset.student));
+  if (button) openStudent(Number(button.dataset.student)).catch(error => showToast(error.message));
 });
 
 document.querySelectorAll("[data-close]").forEach(button => button.addEventListener("click", () => {
@@ -155,16 +173,24 @@ document.querySelectorAll(".modal-backdrop").forEach(backdrop => backdrop.addEve
   if (e.target === backdrop) backdrop.classList.remove("open");
 }));
 
-document.getElementById("saveReferral").addEventListener("click", () => {
+document.getElementById("saveReferral").addEventListener("click", async () => {
   if (!currentCouncil) {
     showToast("Crie um conselho antes de definir encaminhamentos.");
     return;
   }
-  const index = Number(document.getElementById("studentModal").dataset.index);
-  students[index][5] = document.getElementById("referralSelect").value;
-  document.getElementById("studentModal").classList.remove("open");
-  renderStudents();
-  showToast("Encaminhamento definido com sucesso.");
+  try {
+    const index = Number(document.getElementById("studentModal").dataset.index);
+    await apiRequest(`/councils/${currentCouncil.id}/students/${students[index].id}/referral`, {
+      method: "PUT",
+      token: sessionStorage.getItem(ACCESS_TOKEN_KEY),
+      body: { type: document.getElementById("referralSelect").value }
+    });
+    document.getElementById("studentModal").classList.remove("open");
+    await loadCouncilData(sessionStorage.getItem(ACCESS_TOKEN_KEY), currentCouncil.id);
+    showToast("Encaminhamento definido com sucesso.");
+  } catch (error) {
+    showToast(error.message);
+  }
 });
 
 document.getElementById("createCouncilButton").addEventListener("click", openCreateCouncil);
@@ -172,79 +198,76 @@ document.getElementById("createFirstCouncil").addEventListener("click", openCrea
 document.querySelector(".close-council").addEventListener("click", () => {
   if (currentCouncil) document.getElementById("confirmModal").classList.add("open");
 });
-document.getElementById("confirmClose").addEventListener("click", () => {
+document.getElementById("confirmClose").addEventListener("click", async () => {
   if (!currentCouncil) return;
-  councilHistory.unshift({
-    classroom: currentCouncil.classroom,
-    term: currentCouncil.term,
-    date: new Intl.DateTimeFormat("pt-BR").format(new Date())
-  });
-  currentCouncil = null;
-  document.getElementById("confirmModal").classList.remove("open");
-  renderCouncilView();
-  renderHistory();
-  renderEvaluationTable();
-  renderAllStudents("");
-  showToast("Conselho fechado com sucesso.");
+  try {
+    const token = sessionStorage.getItem(ACCESS_TOKEN_KEY);
+    await apiRequest(`/councils/${currentCouncil.id}/close`, { method: "POST", token });
+    document.getElementById("confirmModal").classList.remove("open");
+    await loadCouncilData(token);
+    showToast("Conselho fechado com sucesso.");
+  } catch (error) {
+    showToast(error.message);
+  }
 });
 
 function openCreateCouncil() {
-  if (currentCouncil) {
-    showToast("Feche o conselho atual antes de criar outro.");
-    return;
-  }
   document.getElementById("createCouncilForm").reset();
   document.getElementById("createCouncilModal").classList.add("open");
 }
 
-document.getElementById("createCouncilForm").addEventListener("submit", event => {
+document.getElementById("createCouncilForm").addEventListener("submit", async event => {
   event.preventDefault();
-  if (currentCouncil) {
-    showToast("Feche o conselho atual antes de criar outro.");
-    return;
+  const form = event.currentTarget;
+  const submitButton = form.querySelector('[type="submit"]');
+  submitButton.disabled = true;
+  try {
+    const token = sessionStorage.getItem(ACCESS_TOKEN_KEY);
+    const result = await apiRequest("/councils", {
+      method: "POST",
+      token,
+      body: {
+        classId: document.getElementById("councilClass").value,
+        schoolYear: new Date().getFullYear(),
+        term: Number(document.getElementById("councilTerm").value)
+      }
+    });
+    document.getElementById("createCouncilModal").classList.remove("open");
+    activeFilter = "todos";
+    document.getElementById("studentSearch").value = "";
+    document.querySelectorAll("#filterTabs button").forEach(button =>
+      button.classList.toggle("active", button.dataset.filter === "todos")
+    );
+    await loadCouncilData(token, result.id);
+    showToast("Conselho criado com sucesso.");
+  } catch (error) {
+    showToast(error.message);
+  } finally {
+    submitButton.disabled = false;
   }
-
-  currentCouncil = {
-    classroom: document.getElementById("councilClass").value,
-    term: document.getElementById("councilTerm").value
-  };
-  students.forEach(student => {
-    student[3] = 0;
-    student[4] = "pendente";
-    student[5] = "Não definido";
-    student[6] = criteria.map(() => "0");
-    student[7] = "";
-  });
-
-  document.getElementById("createCouncilModal").classList.remove("open");
-  activeFilter = "todos";
-  document.getElementById("studentSearch").value = "";
-  document.querySelectorAll("#filterTabs button").forEach(button => button.classList.toggle("active", button.dataset.filter === "todos"));
-  renderCouncilView();
-  renderEvaluationTable();
-  renderAllStudents("");
-  showToast("Conselho criado com sucesso.");
 });
 
 function renderCouncilView() {
-  const isOpen = Boolean(currentCouncil);
+  const hasCouncil = Boolean(currentCouncil);
+  const isOpen = currentCouncil?.status === "open";
   const status = document.getElementById("councilStatus");
-  status.hidden = !isOpen;
-  document.getElementById("councilMeta").textContent = isOpen
+  status.hidden = !hasCouncil;
+  status.className = `status-badge ${isOpen ? "open" : "closed"}`;
+  status.innerHTML = `<i></i> Conselho ${isOpen ? "aberto" : "fechado"}`;
+  document.getElementById("councilMeta").textContent = hasCouncil
     ? `Turma ${currentCouncil.classroom} • ${currentCouncil.term}`
-    : "Crie um conselho para começar";
+    : "Nenhum conselho disponível";
   const studentsMeta = document.getElementById("studentsCouncilMeta");
   if (studentsMeta) {
-    studentsMeta.textContent = isOpen
-      ? `Turma ${currentCouncil.classroom} • 32 alunos`
-      : "Nenhum conselho aberto";
+    studentsMeta.textContent = hasCouncil
+      ? `Turma ${currentCouncil.classroom} • ${students.length} alunos`
+      : "Nenhum conselho disponível";
   }
-  document.getElementById("councilWorkspace").hidden = !isOpen;
-  document.getElementById("noOpenCouncil").hidden = isOpen;
-  document.getElementById("closeCouncilButton").hidden = !isOpen;
-  document.getElementById("createCouncilButton").title = isOpen
-    ? "Feche o conselho atual antes de criar outro"
-    : "Criar um novo conselho";
+  document.getElementById("councilWorkspace").hidden = !hasCouncil;
+  document.getElementById("noOpenCouncil").hidden = hasCouncil;
+  document.getElementById("closeCouncilButton").hidden =
+    !isOpen || currentUser?.role !== "coordinator";
+  document.getElementById("createCouncilButton").title = "Criar um novo conselho";
   renderStudents();
   renderEvaluationTable();
   updateReportSummary();
@@ -258,30 +281,47 @@ function showToast(message) {
   window.toastTimer = setTimeout(() => toast.classList.remove("show"), 3200);
 }
 
-function openEvaluation(index) {
-  if (!currentCouncil) {
-    showToast("Crie um conselho para iniciar as avaliações.");
+async function openEvaluation(index) {
+  const student = students[index];
+  if (!currentCouncil || currentCouncil.status !== "open") {
+    showToast("Não é possível avaliar um conselho fechado.");
     return;
   }
-  const s = students[index];
-  document.getElementById("evalAvatar").textContent = s[2];
-  document.getElementById("evalTitle").textContent = s[0];
+  if (!currentUser?.assignedClassIds?.includes(currentCouncil.classId)) {
+    showToast("Você não está associado a esta turma.");
+    return;
+  }
+  const token = sessionStorage.getItem(ACCESS_TOKEN_KEY);
+  let savedEvaluation = null;
+  try {
+    savedEvaluation = await apiRequest(
+      `/councils/${currentCouncil.id}/students/${student.id}/my-evaluation`,
+      { token }
+    );
+  } catch (error) {
+    if (error.status !== 404) {
+      showToast(error.message);
+      return;
+    }
+  }
+  document.getElementById("evalAvatar").textContent = student[2];
+  document.getElementById("evalTitle").textContent = student[0];
   document.getElementById("evalMeta").textContent = `${currentCouncil.classroom} • ${currentCouncil.term}`;
-  document.getElementById("evaluationGrid").innerHTML = criteria.map((c,i) => `
-    <div class="eval-row"><label>${c}</label><div class="score-options">
-      ${[0,1,2,3,4,5].map(n => `<label><input type="radio" name="criterion-${i}" value="${n}" ${n === Number(s[6][i].replace(",", ".")) ? "checked" : ""}><span>${n}</span></label>`).join("")}
+  document.getElementById("evaluationGrid").innerHTML = criteria.map((criterion, index) => `
+    <div class="eval-row"><label>${escapeHtml(criterion)}</label><div class="score-options">
+      ${[0,1,2,3,4,5].map(n => `<label><input type="radio" name="criterion-${index}" value="${n}" ${savedEvaluation?.scores[criterionKeys[index]] === n ? "checked" : ""}><span>${n}</span></label>`).join("")}
     </div></div>`).join("");
-  document.getElementById("evaluationObservation").value = s[7] || "";
+  document.getElementById("evaluationObservation").value = savedEvaluation?.observation || "";
   document.getElementById("evaluationModal").className = "modal-backdrop open";
   document.getElementById("evaluationModal").dataset.index = index;
 }
-document.getElementById("saveEvaluation").addEventListener("click", () => {
-  if (!currentCouncil) {
+document.getElementById("saveEvaluation").addEventListener("click", async () => {
+  if (!currentCouncil || currentCouncil.status !== "open") {
     showToast("Crie um conselho antes de salvar avaliações.");
     return;
   }
   const index = Number(document.getElementById("evaluationModal").dataset.index);
-  const scores = criteria.map((_, criterionIndex) => {
+  const scores = criterionKeys.map((_, criterionIndex) => {
     const selected = document.querySelector(`input[name="criterion-${criterionIndex}"]:checked`);
     return selected ? Number(selected.value) : null;
   });
@@ -290,15 +330,23 @@ document.getElementById("saveEvaluation").addEventListener("click", () => {
     return;
   }
   const student = students[index];
-  student[6] = scores.map(String);
-  student[3] = scores.reduce((sum, score) => sum + score, 0) / scores.length;
-  student[4] = student[3] < 2.5 ? "atencao" : "avaliado";
-  student[7] = document.getElementById("evaluationObservation").value.trim();
-  document.getElementById("evaluationModal").classList.remove("open");
-  renderStudents();
-  renderEvaluationTable();
-  renderAllStudents("");
-  showToast("Avaliação salva com sucesso.");
+  const scoreData = Object.fromEntries(criterionKeys.map((key, scoreIndex) => [key, scores[scoreIndex]]));
+  try {
+    const token = sessionStorage.getItem(ACCESS_TOKEN_KEY);
+    await apiRequest(`/councils/${currentCouncil.id}/students/${student.id}/my-evaluation`, {
+      method: "PUT",
+      token,
+      body: {
+        scores: scoreData,
+        observation: document.getElementById("evaluationObservation").value.trim()
+      }
+    });
+    document.getElementById("evaluationModal").classList.remove("open");
+    await loadCouncilData(token, currentCouncil.id);
+    showToast("Avaliação salva com sucesso.");
+  } catch (error) {
+    showToast(error.message);
+  }
 });
 
 const navTitles = {
@@ -309,13 +357,13 @@ const navTitles = {
 
 function renderOtherPages() {
   document.getElementById("students").innerHTML = `
-    <div class="page-heading"><div><h1>Alunos da turma</h1><p id="studentsCouncilMeta">Turma 2º INFO A • 32 alunos</p></div></div>
+    <div class="page-heading"><div><h1>Alunos da turma</h1><p id="studentsCouncilMeta">Nenhum conselho disponível</p></div></div>
     <div class="table-section"><div class="table-toolbar"><strong>Lista completa</strong><label class="search-box"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input placeholder="Buscar aluno..." oninput="filterOtherTable(this.value)"></label></div>
     <div class="table-wrap"><table><thead><tr><th>Aluno</th><th>Média geral</th><th>Situação</th><th>Encaminhamento</th><th>Ação</th></tr></thead><tbody id="allStudentsTable"></tbody></table></div></div>`;
   renderAllStudents("");
 
   document.getElementById("evaluations").innerHTML = `
-    <div class="page-heading"><div><h1>Avaliações</h1><p id="evaluationCouncilMeta">Turma 2º INFO A • 2º Bimestre</p></div></div>
+    <div class="page-heading"><div><h1>Avaliações</h1><p id="evaluationCouncilMeta">Nenhum conselho disponível</p></div></div>
     <div class="table-section"><div class="table-toolbar"><strong>Alunos da turma</strong><label class="search-box"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input placeholder="Buscar aluno..."></label></div>
     <div class="table-wrap"><table><thead><tr><th>Aluno</th><th>Situação</th><th>Média geral</th><th>Ação</th></tr></thead><tbody id="evaluationTable"></tbody></table></div></div>`;
   renderEvaluationTable();
@@ -329,50 +377,82 @@ function renderOtherPages() {
 
   document.getElementById("settings").innerHTML = `
     <div class="page-heading"><div><h1>Configurações</h1><p>Preferências da conta e do sistema</p></div></div>
-    <div class="empty-section"><h2>Dados do usuário</h2><p style="color:#6b7280">Ana Luiza • Coordenadora • ana.luiza@escola.edu.br</p><hr style="border:0;border-top:1px solid #e5e7eb;margin:20px 0"><h3>Preferências</h3><label style="display:flex;align-items:center;gap:8px;margin:10px 0"><input type="checkbox" checked> Receber notificações de avaliações pendentes</label><label style="display:flex;align-items:center;gap:8px;margin:10px 0"><input type="checkbox" checked> Exibir situações em destaque no painel</label></div>`;
+    <div class="empty-section"><h2>Dados do usuário</h2><p style="color:#6b7280"><span id="settingsUserName"></span> • <span id="settingsUserRole"></span> • <span id="settingsUserEmail"></span></p><hr style="border:0;border-top:1px solid #e5e7eb;margin:20px 0"><h3>Preferências</h3><label style="display:flex;align-items:center;gap:8px;margin:10px 0"><input type="checkbox" checked> Receber notificações de avaliações pendentes</label><label style="display:flex;align-items:center;gap:8px;margin:10px 0"><input type="checkbox" checked> Exibir situações em destaque no painel</label></div>`;
 }
 renderOtherPages();
 renderCouncilView();
 
+document.getElementById("allStudentsTable").addEventListener("click", event => {
+  const button = event.target.closest("[data-student]");
+  if (button) openStudent(Number(button.dataset.student)).catch(error => showToast(error.message));
+});
+document.getElementById("evaluationTable").addEventListener("click", event => {
+  const button = event.target.closest("[data-evaluation]");
+  if (button && !button.disabled) openEvaluation(Number(button.dataset.evaluation));
+});
+document.getElementById("history").addEventListener("click", event => {
+  const button = event.target.closest("[data-history]");
+  if (!button) return;
+  document.getElementById("councilSelector").value = button.dataset.history;
+  loadCouncilData(sessionStorage.getItem(ACCESS_TOKEN_KEY), button.dataset.history)
+    .catch(error => showToast(error.message));
+  document.querySelector('[data-page="dashboard"]').click();
+});
+
 function renderEvaluationTable() {
   const table = document.getElementById("evaluationTable");
   if (!table) return;
-  table.innerHTML = students.map((student, index) => `<tr><td><div class="student-cell"><span class="student-avatar">${student[2]}</span><strong>${student[0]}</strong></div></td><td><span class="situation ${student[4]}">${situationLabel(student[4])}</span></td><td><span class="average">${student[3] ? student[3].toFixed(1).replace(".",",") : "—"}</span></td><td><button class="action-link" onclick="openEvaluation(${index})" ${currentCouncil ? "" : "disabled"}>${student[3] ? "Editar avaliação" : "Avaliar"}</button></td></tr>`).join("");
+  const canEvaluate = currentUser?.role === "teacher" &&
+    currentCouncil?.status === "open" &&
+    currentUser.assignedClassIds?.includes(currentCouncil.classId);
+  table.innerHTML = students.map((student, index) => `<tr><td><div class="student-cell"><span class="student-avatar">${escapeHtml(student[2])}</span><strong>${escapeHtml(student[0])}</strong></div></td><td><span class="situation ${student[4]}">${situationLabel(student[4])}</span></td><td><span class="average">${formatAverage(student[4] === "pendente" ? null : student[3])}</span></td><td><button class="action-link" data-evaluation="${index}" ${canEvaluate ? "" : "disabled"}>${canEvaluate ? "Avaliar aluno" : "Somente consulta"}</button></td></tr>`).join("");
   const meta = document.getElementById("evaluationCouncilMeta");
-  meta.textContent = currentCouncil ? `Turma ${currentCouncil.classroom} • ${currentCouncil.term}` : "Nenhum conselho aberto";
+  meta.textContent = currentCouncil ? `Turma ${currentCouncil.classroom} • ${currentCouncil.term}` : "Nenhum conselho disponível";
   updateReportSummary();
 }
 
 function renderHistory() {
   const historyPage = document.getElementById("history");
   if (!historyPage) return;
+  const rows = councilHistory.length ? councilHistory.map(council => `
+    <tr><td><strong>${escapeHtml(council.classroom)}</strong></td><td>${escapeHtml(council.term)}</td><td><span class="status-badge closed"><i></i> Fechado</span></td><td>${escapeHtml(council.date)}</td><td><button class="action-link" data-history="${escapeHtml(council.id)}">Visualizar</button></td></tr>`).join("")
+    : '<tr><td colspan="5" style="text-align:center;height:100px">Nenhum conselho encerrado.</td></tr>';
   historyPage.innerHTML = `
     <div class="page-heading"><div><h1>Histórico</h1><p>Conselhos encerrados disponíveis para consulta</p></div></div>
     <div class="table-section"><div class="table-wrap"><table><thead><tr><th>Turma</th><th>Bimestre</th><th>Status</th><th>Data de fechamento</th><th>Ação</th></tr></thead><tbody>
-    ${councilHistory.map(council => `<tr><td><strong>${council.classroom}</strong></td><td>${council.term}</td><td><span class="status-badge closed"><i></i> Fechado</span></td><td>${council.date}</td><td><button class="action-link" data-history="${council.classroom}">Visualizar</button></td></tr>`).join("")}
+    ${rows}
     </tbody></table></div></div>`;
 }
 
 function updateReportSummary() {
   const evaluated = students.filter(student => student[4] !== "pendente");
-  const average = evaluated.length
-    ? (evaluated.reduce((total, student) => total + student[3], 0) / evaluated.length).toFixed(1).replace(".",",")
-    : "—";
-  const values = [average, evaluated.length, students.length - evaluated.length, students.filter(student => student[4] === "atencao").length];
+  const average = currentDashboard
+    ? formatAverage(currentDashboard.classAverage)
+    : evaluated.length
+      ? formatAverage(evaluated.reduce((total, student) => total + student[3], 0) / evaluated.length)
+      : "—";
+  const values = [
+    average,
+    currentDashboard?.studentCounts.evaluated ?? evaluated.length,
+    currentDashboard?.studentCounts.pending ?? students.length - evaluated.length,
+    currentDashboard?.studentCounts.attention ?? students.filter(student => student[4] === "atencao").length
+  ];
   document.querySelectorAll(".report-value").forEach((value, index) => value.textContent = values[index]);
   const reportCriteria = document.getElementById("reportCriteria");
   if (reportCriteria) {
-    const averages = criterionAverages();
+    const averages = currentDashboard
+      ? criterionKeys.map(key => currentDashboard.criteriaAverages[key])
+      : criterionAverages();
     reportCriteria.innerHTML = criteria.map((criterion, index) => {
       const criterionAverage = averages[index];
-      return `<article class="criterion-card"><div class="criterion-top"><h3>${criterion}</h3><strong>${criterionAverage.toFixed(1).replace(".",",")}</strong></div><div class="progress"><i style="width:${criterionAverage * 20}%"></i></div></article>`;
+      return `<article class="criterion-card"><div class="criterion-top"><h3>${escapeHtml(criterion)}</h3><strong>${formatAverage(criterionAverage)}</strong></div><div class="progress"><i style="width:${(criterionAverage || 0) * 20}%"></i></div></article>`;
     }).join("");
   }
 }
 
 function renderAllStudents(search) {
-  const rows = students.filter(s => s[0].toLowerCase().includes(search.toLowerCase())).map((s,i)=>`
-    <tr><td><div class="student-cell"><span class="student-avatar">${s[2]}</span><strong>${s[0]}</strong></div></td><td><span class="average">${s[3] ? s[3].toFixed(1).replace(".",",") : "—"}</span></td><td><span class="situation ${s[4]}">${situationLabel(s[4])}</span></td><td>${s[5]}</td><td><button class="action-link" onclick="openStudent(${i})">Ver ficha</button></td></tr>`).join("");
+  const rows = students.filter(s => s[0].toLowerCase().includes(search.toLowerCase())).map(s=>`
+    <tr><td><div class="student-cell"><span class="student-avatar">${escapeHtml(s[2])}</span><strong>${escapeHtml(s[0])}</strong></div></td><td><span class="average">${formatAverage(s[4] === "pendente" ? null : s[3])}</span></td><td><span class="situation ${s[4]}">${situationLabel(s[4])}</span></td><td>${escapeHtml(s[5])}</td><td><button class="action-link" data-student="${students.indexOf(s)}">Ver ficha</button></td></tr>`).join("");
   document.getElementById("allStudentsTable").innerHTML = rows || '<tr><td colspan="5" style="text-align:center;height:100px">Nenhum aluno encontrado.</td></tr>';
 }
 function filterOtherTable(value) { renderAllStudents(value); }
@@ -389,3 +469,312 @@ document.querySelectorAll(".nav-item").forEach(item => item.addEventListener("cl
 }));
 
 document.getElementById("menuButton").addEventListener("click", () => document.getElementById("sidebar").classList.toggle("open"));
+
+const API_BASE_URL = window.location.protocol === "file:"
+  ? "http://127.0.0.1:3000/api/v1"
+  : `${window.location.origin}/api/v1`;
+const ACCESS_TOKEN_KEY = "conselhoAccessToken";
+
+async function apiRequest(route, { method = "GET", token, body } = {}) {
+  const response = await fetch(`${API_BASE_URL}${route}`, {
+    method,
+    headers: {
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(body ? { "Content-Type": "application/json" } : {})
+    },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  if (response.status === 204) return null;
+  const payload = await response.json();
+  if (!response.ok) {
+    const error = new Error(payload.error?.message || "Não foi possível concluir a operação.");
+    error.status = response.status;
+    throw error;
+  }
+  return payload;
+}
+
+async function apiGetAll(route, token) {
+  const items = [];
+  let page = 1;
+  let totalPages = 1;
+  do {
+    const separator = route.includes("?") ? "&" : "?";
+    const result = await apiRequest(`${route}${separator}page=${page}&pageSize=100`, { token });
+    items.push(...result.data);
+    totalPages = result.pagination.totalPages;
+    page += 1;
+  } while (page <= totalPages);
+  return items;
+}
+
+function mapCouncilStudent(entry) {
+  const name = entry.student.name;
+  const student = [
+    name,
+    name.split(" ")[0],
+    initials(name).toUpperCase(),
+    entry.average || 0,
+    { evaluated: "avaliado", pending: "pendente", attention: "atencao" }[entry.status],
+    referralLabels[entry.referral] || "Não definido",
+    criterionKeys.map(key => String(entry.criteriaAverages[key] ?? 0)),
+    ""
+  ];
+  student.id = entry.student.id;
+  student.classId = entry.student.classId;
+  return student;
+}
+
+function councilTermLabel(term) {
+  return `${term}º Bimestre`;
+}
+
+async function loadCouncilData(token, selectedCouncilId) {
+  const [classes, councils] = await Promise.all([
+    apiGetAll("/classes", token),
+    apiGetAll("/councils", token)
+  ]);
+  availableClasses = classes;
+  availableCouncils = councils;
+
+  const classSelect = document.getElementById("councilClass");
+  classSelect.innerHTML = '<option value="">Selecione uma turma</option>' +
+    classes.map(classroom =>
+      `<option value="${escapeHtml(classroom.id)}">${escapeHtml(classroom.name)}</option>`
+    ).join("");
+
+  const councilSelect = document.getElementById("councilSelector");
+  const councilContainer = document.getElementById("councilSelectorContainer");
+  councilSelect.innerHTML = councils.map(council => {
+    const label = `${council.class.name} • ${council.schoolYear} • ${councilTermLabel(council.term)} • ${council.status === "open" ? "Aberto" : "Fechado"}`;
+    return `<option value="${escapeHtml(council.id)}">${escapeHtml(label)}</option>`;
+  }).join("");
+  councilContainer.hidden = councils.length === 0;
+
+  councilHistory.splice(0, councilHistory.length, ...councils
+    .filter(council => council.status === "closed")
+    .map(council => ({
+      id: council.id,
+      classroom: council.class.name,
+      term: councilTermLabel(council.term),
+      date: new Intl.DateTimeFormat("pt-BR").format(new Date(council.closedAt || council.openedAt))
+    })));
+
+  const selectedCouncil = councils.find(council => council.id === selectedCouncilId) ||
+    councils.find(council => council.status === "open") ||
+    councils[0];
+  if (!selectedCouncil) {
+    currentCouncil = null;
+    currentDashboard = null;
+    students.splice(0, students.length);
+    renderCouncilView();
+    renderHistory();
+    return;
+  }
+
+  councilSelect.value = selectedCouncil.id;
+  const [dashboard, councilStudents] = await Promise.all([
+    apiRequest(`/councils/${selectedCouncil.id}/dashboard`, { token }),
+    apiGetAll(`/councils/${selectedCouncil.id}/students`, token)
+  ]);
+  currentCouncil = {
+    id: selectedCouncil.id,
+    classId: selectedCouncil.class.id,
+    classroom: selectedCouncil.class.name,
+    term: councilTermLabel(selectedCouncil.term),
+    schoolYear: selectedCouncil.schoolYear,
+    status: selectedCouncil.status,
+    openedAt: selectedCouncil.openedAt
+  };
+  currentDashboard = dashboard;
+  students.splice(0, students.length, ...councilStudents.map(mapCouncilStudent));
+  renderCouncilView();
+  renderHistory();
+}
+
+function showAuthMessage(message, isError) {
+  const element = document.getElementById("authMessage");
+  element.textContent = message;
+  element.hidden = !message;
+  element.classList.toggle("error", Boolean(isError));
+}
+
+function switchAuthMode(mode) {
+  const registering = mode === "register";
+  document.getElementById("loginForm").hidden = registering;
+  document.getElementById("registerForm").hidden = !registering;
+  document.getElementById("authTitle").textContent = registering ? "Crie sua conta" : "Bem-vindo de volta";
+  document.getElementById("authSubtitle").textContent = registering
+    ? "Cadastre-se para participar do Conselho de Classe."
+    : "Entre para acessar o Conselho de Classe.";
+  document.querySelectorAll("[data-auth-mode]").forEach(button => {
+    const active = button.dataset.authMode === mode;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-selected", String(active));
+  });
+  showAuthMessage("", false);
+}
+
+async function showAuthenticatedApp(user, token) {
+  const roleNames = { coordinator: "Coordenadora", teacher: "Professor(a)" };
+  currentUser = user;
+  const userInitials = initials(user.name).toUpperCase();
+  document.getElementById("profileName").textContent = user.name;
+  document.getElementById("profileRole").textContent = roleNames[user.role] || "Usuário";
+  document.getElementById("profileAvatar").textContent = userInitials;
+  document.getElementById("topbarAvatar").textContent = userInitials;
+
+  const isCoordinator = user.role === "coordinator";
+  document.getElementById("createCouncilButton").hidden = !isCoordinator;
+  document.getElementById("createFirstCouncil").hidden = !isCoordinator;
+  document.getElementById("closeCouncilButton").hidden = true;
+  document.getElementById("referralSelect").disabled = !isCoordinator;
+  document.getElementById("saveReferral").hidden = !isCoordinator;
+  document.getElementById("settingsUserName").textContent = user.name;
+  document.getElementById("settingsUserRole").textContent = roleNames[user.role] || "Usuário";
+  document.getElementById("settingsUserEmail").textContent = user.email;
+
+  await loadCouncilData(token);
+  document.getElementById("authScreen").hidden = true;
+  document.getElementById("appShell").hidden = false;
+}
+
+document.querySelectorAll("[data-auth-mode]").forEach(button => {
+  button.addEventListener("click", () => switchAuthMode(button.dataset.authMode));
+});
+
+document.getElementById("councilSelector").addEventListener("change", event => {
+  loadCouncilData(sessionStorage.getItem(ACCESS_TOKEN_KEY), event.currentTarget.value)
+    .catch(error => showToast(error.message));
+});
+
+document.querySelectorAll("[data-password-toggle]").forEach(button => {
+  button.addEventListener("click", () => {
+    const input = document.getElementById(button.dataset.passwordToggle);
+    const isVisible = input.type === "password";
+    input.type = isVisible ? "text" : "password";
+    button.setAttribute("aria-pressed", String(isVisible));
+    button.setAttribute("aria-label", isVisible ? "Ocultar senha" : "Mostrar senha");
+    button.querySelector("span").textContent = isVisible ? "Ocultar" : "Mostrar";
+  });
+});
+
+document.getElementById("loginForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const submitButton = form.querySelector('[type="submit"]');
+  submitButton.disabled = true;
+  showAuthMessage("", false);
+  try {
+    const result = await apiRequest("/auth/login", {
+      method: "POST",
+      body: {
+        email: form.elements.email.value.trim(),
+        password: form.elements.password.value
+      }
+    });
+    sessionStorage.setItem(ACCESS_TOKEN_KEY, result.accessToken);
+    await showAuthenticatedApp(result.user, result.accessToken);
+  } catch (error) {
+    sessionStorage.removeItem(ACCESS_TOKEN_KEY);
+    currentUser = null;
+    showAuthMessage(
+      error instanceof TypeError
+        ? "Não foi possível conectar à API. Verifique se o servidor e o banco estão disponíveis."
+        : error.message,
+      true
+    );
+  } finally {
+    submitButton.disabled = false;
+  }
+});
+
+document.getElementById("registerForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const submitButton = form.querySelector('[type="submit"]');
+  const password = form.elements.password.value;
+  const passwordConfirmation = form.elements.passwordConfirmation.value;
+  if (password !== passwordConfirmation) {
+    showAuthMessage("As senhas não conferem.", true);
+    return;
+  }
+  submitButton.disabled = true;
+  showAuthMessage("", false);
+  try {
+    const result = await apiRequest("/auth/register", {
+      method: "POST",
+      body: {
+        name: form.elements.name.value.trim(),
+        email: form.elements.email.value.trim(),
+        password,
+        passwordConfirmation
+      }
+    });
+    form.reset();
+    switchAuthMode("login");
+    document.getElementById("loginEmail").value = "";
+    showAuthMessage(result.message, false);
+    document.getElementById("loginEmail").focus();
+  } catch (error) {
+    showAuthMessage(
+      error instanceof TypeError
+        ? "Não foi possível conectar à API. Verifique se o servidor e o banco estão disponíveis."
+        : error.message,
+      true
+    );
+  } finally {
+    submitButton.disabled = false;
+  }
+});
+
+document.getElementById("logoutButton").addEventListener("click", async () => {
+  const token = sessionStorage.getItem(ACCESS_TOKEN_KEY);
+  let logoutFailed = false;
+  try {
+    if (token) await apiRequest("/auth/logout", { method: "POST", token });
+  } catch {
+    logoutFailed = true;
+  } finally {
+    sessionStorage.removeItem(ACCESS_TOKEN_KEY);
+    document.getElementById("appShell").hidden = true;
+    document.getElementById("authScreen").hidden = false;
+    currentUser = null;
+    currentCouncil = null;
+    currentDashboard = null;
+    availableClasses = [];
+    availableCouncils = [];
+    councilHistory.splice(0, councilHistory.length);
+    students.splice(0, students.length);
+    document.getElementById("councilSelector").replaceChildren();
+    document.getElementById("councilSelectorContainer").hidden = true;
+    document.getElementById("councilClass").innerHTML = '<option value="">Selecione uma turma</option>';
+    renderCouncilView();
+    renderHistory();
+    switchAuthMode("login");
+    document.getElementById("loginPassword").value = "";
+  }
+  if (logoutFailed) {
+    showAuthMessage("A sessão local foi encerrada, mas a API não confirmou o logout.", true);
+  }
+});
+
+async function restoreSession() {
+  const token = sessionStorage.getItem(ACCESS_TOKEN_KEY);
+  if (!token) return;
+  try {
+    const user = await apiRequest("/auth/me", { token });
+    await showAuthenticatedApp(user, token);
+  } catch (error) {
+    sessionStorage.removeItem(ACCESS_TOKEN_KEY);
+    currentUser = null;
+    showAuthMessage(
+      error instanceof TypeError
+        ? "Não foi possível conectar à API. Verifique se o servidor e o banco estão disponíveis."
+        : error.message,
+      true
+    );
+  }
+}
+
+restoreSession();
