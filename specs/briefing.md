@@ -24,7 +24,7 @@ Criar um sistema que centralize as avaliações comportamentais dos alunos, faci
 
 Responsável por:
 
-* Abrir e fechar o conselho;
+* Abrir o conselho;
 * Visualizar as avaliações;
 * Consultar os alunos;
 * Definir o encaminhamento;

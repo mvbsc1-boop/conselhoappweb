@@ -60,9 +60,9 @@ O professor deve poder editar sua avaliação enquanto o conselho estiver aberto
 
 O sistema deve permitir apenas uma avaliação de cada professor para cada aluno dentro de um mesmo conselho.
 
-### RF10 — Bloqueio após fechamento
+### RF10 — Fechamento e bloqueio
 
-Após o coordenador fechar o conselho, nenhuma avaliação poderá ser alterada.
+Qualquer conta autenticada pode fechar o conselho; após o fechamento, nenhuma avaliação poderá ser alterada.
 
 ### RF11 — Listagem de alunos
 
@@ -150,16 +150,17 @@ O usuário deve poder visualizar as informações de conselhos anteriores, inclu
 
 ### RF25 — Permissões do professor
 
+Qualquer conta autenticada pode fechar um conselho aberto.
+
 O professor deve poder:
 
 * Visualizar as turmas em que leciona;
 * Visualizar os alunos dessas turmas;
 * Avaliar os alunos;
-* Editar suas próprias avaliações enquanto o conselho estiver aberto.
+* Editar suas próprias avaliações enquanto o conselho estiver aberto;
 
 O professor não deve poder:
 
-* Fechar conselhos;
 * Definir encaminhamentos;
 * Alterar avaliações de outros professores;
 * Avaliar alunos de turmas em que não leciona.

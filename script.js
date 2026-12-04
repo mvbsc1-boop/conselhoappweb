@@ -193,8 +193,6 @@ document.getElementById("saveReferral").addEventListener("click", async () => {
   }
 });
 
-document.getElementById("createCouncilButton").addEventListener("click", openCreateCouncil);
-document.getElementById("createFirstCouncil").addEventListener("click", openCreateCouncil);
 document.querySelector(".close-council").addEventListener("click", () => {
   if (currentCouncil) document.getElementById("confirmModal").classList.add("open");
 });
@@ -266,8 +264,7 @@ function renderCouncilView() {
   document.getElementById("councilWorkspace").hidden = !hasCouncil;
   document.getElementById("noOpenCouncil").hidden = hasCouncil;
   document.getElementById("closeCouncilButton").hidden =
-    !isOpen || currentUser?.role !== "coordinator";
-  document.getElementById("createCouncilButton").title = "Criar um novo conselho";
+    !isOpen || !currentUser;
   renderStudents();
   renderEvaluationTable();
   updateReportSummary();
@@ -473,19 +470,38 @@ document.getElementById("menuButton").addEventListener("click", () => document.g
 const API_BASE_URL = window.location.protocol === "file:"
   ? "http://127.0.0.1:3000/api/v1"
   : `${window.location.origin}/api/v1`;
+const isLocalDevServer = ["localhost", "127.0.0.1", "::1"].includes(window.location.hostname) &&
+  window.location.port !== "3000";
+const LOCAL_API_BASE_URL = "http://127.0.0.1:3000/api/v1";
 const ACCESS_TOKEN_KEY = "conselhoAccessToken";
 
 async function apiRequest(route, { method = "GET", token, body } = {}) {
-  const response = await fetch(`${API_BASE_URL}${route}`, {
+  const requestOptions = {
     method,
     headers: {
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(body ? { "Content-Type": "application/json" } : {})
     },
     body: body ? JSON.stringify(body) : undefined
-  });
+  };
+  let response = await fetch(`${API_BASE_URL}${route}`, requestOptions);
+  const isNonJsonNotFound = [404, 405].includes(response.status) &&
+    !response.headers.get("content-type")?.includes("application/json");
+  if (isLocalDevServer && isNonJsonNotFound) {
+    response = await fetch(`${LOCAL_API_BASE_URL}${route}`, requestOptions);
+  }
   if (response.status === 204) return null;
-  const payload = await response.json();
+  const responseText = await response.text();
+  if (!responseText) {
+    throw new Error(`A API retornou uma resposta vazia (HTTP ${response.status}).`);
+  }
+  let payload;
+  try {
+    payload = JSON.parse(responseText);
+  } catch (error) {
+    if (!(error instanceof SyntaxError)) throw error;
+    throw new Error(`A API retornou uma resposta inválida (HTTP ${response.status}).`);
+  }
   if (!response.ok) {
     const error = new Error(payload.error?.message || "Não foi possível concluir a operação.");
     error.status = response.status;
@@ -538,8 +554,11 @@ async function loadCouncilData(token, selectedCouncilId) {
   availableCouncils = councils;
 
   const classSelect = document.getElementById("councilClass");
+  const selectableClasses = currentUser?.role === "coordinator"
+    ? classes
+    : classes.filter(classroom => currentUser?.assignedClassIds?.includes(classroom.id));
   classSelect.innerHTML = '<option value="">Selecione uma turma</option>' +
-    classes.map(classroom =>
+    selectableClasses.map(classroom =>
       `<option value="${escapeHtml(classroom.id)}">${escapeHtml(classroom.name)}</option>`
     ).join("");
 
@@ -560,7 +579,20 @@ async function loadCouncilData(token, selectedCouncilId) {
       date: new Intl.DateTimeFormat("pt-BR").format(new Date(council.closedAt || council.openedAt))
     })));
 
-  const selectedCouncil = councils.find(council => council.id === selectedCouncilId) ||
+  let selectedCouncil = councils.find(council => council.id === selectedCouncilId);
+  if (!selectedCouncil) {
+    for (const council of councils.filter(entry => entry.status === "open")) {
+      const firstStudentPage = await apiRequest(
+        `/councils/${council.id}/students?page=1&pageSize=1`,
+        { token }
+      );
+      if (firstStudentPage.data.length) {
+        selectedCouncil = council;
+        break;
+      }
+    }
+  }
+  selectedCouncil = selectedCouncil ||
     councils.find(council => council.status === "open") ||
     councils[0];
   if (!selectedCouncil) {
@@ -618,6 +650,7 @@ function switchAuthMode(mode) {
 async function showAuthenticatedApp(user, token) {
   const roleNames = { coordinator: "Coordenadora", teacher: "Professor(a)" };
   currentUser = user;
+  document.querySelector('[data-page="dashboard"]').click();
   const userInitials = initials(user.name).toUpperCase();
   document.getElementById("profileName").textContent = user.name;
   document.getElementById("profileRole").textContent = roleNames[user.role] || "Usuário";
@@ -625,8 +658,6 @@ async function showAuthenticatedApp(user, token) {
   document.getElementById("topbarAvatar").textContent = userInitials;
 
   const isCoordinator = user.role === "coordinator";
-  document.getElementById("createCouncilButton").hidden = !isCoordinator;
-  document.getElementById("createFirstCouncil").hidden = !isCoordinator;
   document.getElementById("closeCouncilButton").hidden = true;
   document.getElementById("referralSelect").disabled = !isCoordinator;
   document.getElementById("saveReferral").hidden = !isCoordinator;

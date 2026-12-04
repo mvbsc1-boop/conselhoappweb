@@ -38,7 +38,7 @@ Pode:
 1. Todos os critérios utilizam escala de 0 a 5.
 2. Cada professor pode avaliar cada aluno apenas uma vez por conselho.
 3. A avaliação pode ser editada enquanto o conselho estiver aberto.
-4. Quando o coordenador fechar o conselho, todas as avaliações ficam somente para leitura.
+4. Quando qualquer conta autenticada fechar o conselho, todas as avaliações ficam somente para leitura.
 5. Alunos com média geral abaixo de 2,5 devem aparecer automaticamente como "Em atenção".
 6. O encaminhamento é definido somente pelo coordenador.
 7. Cada aluno pode possuir apenas um encaminhamento por conselho.

@@ -255,7 +255,7 @@ Enquanto o conselho estiver aberto, o professor poderá editar sua avaliação.
 
 # 7. Conselho fechado
 
-Quando o coordenador fechar o conselho, as avaliações passarão para o modo somente leitura.
+Quando qualquer conta autenticada fechar o conselho, as avaliações passarão para o modo somente leitura.
 
 A interface deverá:
 

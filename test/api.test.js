@@ -141,6 +141,15 @@ test("qualquer conta autenticada pode consultar todas as turmas e conselhos sem 
   assert.equal(classes.body.data.some((entry) => entry.id === classroom.body.id), true);
   const councils = await request(baseUrl, "/councils", { token: publicToken });
   assert.equal(councils.body.data.some((entry) => entry.id === council.body.id), true);
+  const unauthenticatedClose = await request(baseUrl, `/councils/${council.body.id}/close`, {
+    method: "POST"
+  });
+  assert.equal(unauthenticatedClose.status, 401);
+  const closeUnassignedCouncil = await request(baseUrl, `/councils/${council.body.id}/close`, {
+    method: "POST",
+    token: publicToken
+  });
+  assert.equal(closeUnassignedCouncil.status, 200);
   const dashboard = await request(baseUrl, `/councils/${council.body.id}/dashboard`, { token: publicToken });
   assert.equal(dashboard.body.studentCounts.total, 1);
   const councilStudents = await request(baseUrl, `/councils/${council.body.id}/students`, {
@@ -228,6 +237,17 @@ test("coordenador cadastra turma, professor, alunos e abre conselho", async (t) 
   assert.equal(assigned.status, 200);
   const assignedTeachers = await request(baseUrl, `/classes/${classroom.body.id}/teachers`, { token });
   assert.equal(assignedTeachers.body.data[0].id, teacher.body.id);
+  const teacherToken = await login(baseUrl, "professora@escola.test", "Professor123!");
+  const teacherCouncil = await request(baseUrl, "/councils", {
+    method: "POST",
+    token,
+    body: { classId: classroom.body.id, schoolYear: 2026, term: 1 }
+  });
+  const teacherClose = await request(baseUrl, `/councils/${teacherCouncil.body.id}/close`, {
+    method: "POST",
+    token: teacherToken
+  });
+  assert.equal(teacherClose.status, 200);
 
   const student = await request(baseUrl, `/classes/${classroom.body.id}/students`, {
     method: "POST",
@@ -384,13 +404,7 @@ test("API rejeita notas inválidas e impede edição após fechar o conselho", a
     method: "POST",
     token: teacherToken
   });
-  assert.equal(teacherClose.status, 403);
-
-  const closed = await request(baseUrl, `/councils/${council.body.id}/close`, {
-    method: "POST",
-    token: coordinatorToken
-  });
-  assert.equal(closed.status, 200);
+  assert.equal(teacherClose.status, 200);
   const editAfterClose = await request(
     baseUrl,
     `/councils/${council.body.id}/students/${student.body.id}/my-evaluation`,

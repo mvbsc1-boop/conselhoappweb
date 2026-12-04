@@ -20,6 +20,7 @@ npm start
 Com `DB_AUTO_CREATE=true`, o servidor cria o banco `conselho_classe` se ainda não existir e o usuário tiver permissão `CREATEDB`; o Sequelize cria as tabelas e índices necessários. Para um banco já provisionado sem permissão de criação, use `DB_AUTO_CREATE=false`. A senha do PostgreSQL deve ficar somente no `.env`, que não é versionado.
 
 O servidor fica disponível por padrão em `http://127.0.0.1:3000/api/v1`. A interface de login e cadastro fica em `http://127.0.0.1:3000/`.
+Se a interface estiver sendo aberta por um servidor local de desenvolvimento em outra porta, a aplicação tenta novamente pela API na porta `3000` quando esse servidor responder `405`.
 
 Na primeira inicialização sem usuário existente, cria um coordenador:
 
@@ -66,7 +67,8 @@ Respostas que alteram recursos devem enviar `Cache-Control: no-store`. Respostas
 | --- | --- | --- |
 | Consultar turmas | Turmas da escola | Turmas atribuídas ao professor |
 | Criar/editar turma e aluno | Sim | Não |
-| Abrir/fechar conselho | Sim | Não |
+| Abrir conselho | Sim | Não |
+| Fechar conselho | Sim | Sim |
 | Consultar painel | Sim | Dados agregados das turmas atribuídas |
 | Consultar ficha e avaliações consolidadas | Sim | Apenas a própria avaliação; não acessa avaliações de outros professores |
 | Criar/editar avaliação | Não | Apenas a própria avaliação, para turma atribuída e conselho aberto |
@@ -133,7 +135,7 @@ Na rota de alunos do conselho, `status` aceita `evaluated`, `pending` ou `attent
 | `GET /councils/{councilId}/dashboard` | Autenticado | Obter resumo, médias e contagens do painel |
 | `GET /councils/{councilId}/students` | Autenticado | Listar alunos com médias, situação e encaminhamento; mesmos filtros de busca e paginação |
 | `GET /councils/{councilId}/students/{studentId}` | Autenticado | Obter ficha consolidada com avaliações e observações de todos os professores |
-| `POST /councils/{councilId}/close` | Coordenador | Fechar conselho e tornar seus dados imutáveis |
+| `POST /councils/{councilId}/close` | Autenticado | Fechar conselho e tornar seus dados imutáveis |
 
 `term` aceita `1`, `2`, `3` ou `4`; `status` aceita `open` ou `closed`. O ano letivo faz parte da identidade do conselho para permitir histórico de anos diferentes.
 

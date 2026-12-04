@@ -747,7 +747,6 @@ function createApiServer(options = {}) {
             return sendJson(response, 200, await dashboard(council));
           }
           if (segments.length === 5 && segments[4] === "close" && request.method === "POST") {
-            await requireCoordinator(auth.user);
             if (council.status !== "open") {
               fail(409, "COUNCIL_ALREADY_CLOSED", "Este conselho já está fechado.");
             }
