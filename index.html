@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Conselho de Classe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5 12 2l9 3.5-9 3.5-9-3.5Zm3 3.1v5.8c0 1.7 2.7 3.6 6 3.6s6-1.9 6-3.6V8.6l-6 2.3-6-2.3Z"/></svg>
+      </div>
+      <div><strong>Conselho</strong><span>de Classe</span></div>
+    </div>
+
+    <nav class="nav-list" aria-label="Menu principal">
+      <button class="nav-item active" data-page="dashboard">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span>Painel do conselho</span>
+      </button>
+      <button class="nav-item" data-page="students">
+        <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>Alunos</span>
+      </button>
+      <button class="nav-item" data-page="evaluations">
+        <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>
+        <span>Avaliações</span>
+      </button>
+      <button class="nav-item" data-page="history">
+        <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+        <span>Histórico</span>
+      </button>
+      <button class="nav-item" data-page="reports">
+        <svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16v-5M12 16V7M17 16v-8"/></svg>
+        <span>Relatórios</span>
+      </button>
+      <button class="nav-item" data-page="settings">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06-1.42 1.42-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V20h-2v-.08A1.65 1.65 0 0 0 12.5 18.4a1.65 1.65 0 0 0-1.82.33l-.06.06-1.42-1.42.06-.06A1.65 1.65 0 0 0 9.59 15a1.65 1.65 0 0 0-1.51-1H8v-2h.08A1.65 1.65 0 0 0 9.6 10.5a1.65 1.65 0 0 0-.33-1.82l-.06-.06L10.63 7.2l.06.06A1.65 1.65 0 0 0 12.5 7a1.65 1.65 0 0 0 1-1.51V5h2v.08A1.65 1.65 0 0 0 16.5 6.6a1.65 1.65 0 0 0 1.82-.33l.06-.06 1.42 1.42-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21v2h-.08A1.65 1.65 0 0 0 19.4 15Z"/></svg>
+        <span>Configurações</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="profile-avatar">AL</div>
+      <div class="profile-info"><strong>Ana Luiza</strong><span>Coordenadora</span></div>
+      <button class="icon-button" aria-label="Mais opções">•••</button>
+    </div>
+  </aside>
+
+  <main class="main-shell">
+    <header class="topbar">
+      <button class="menu-button" id="menuButton" aria-label="Abrir menu">
+        <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div class="breadcrumb"><span id="breadcrumbParent">Conselho de Classe</span><b>/</b><strong id="breadcrumbCurrent">Painel</strong></div>
+      <div class="topbar-actions">
+        <button class="icon-button notification" aria-label="Notificações">
+          <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+          <span></span>
+        </button>
+        <button class="avatar-button">AL</button>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <section class="page active" id="dashboard">
+        <div class="page-heading">
+          <div>
+            <div class="title-row">
+              <h1>Painel do Conselho</h1>
+              <span class="status-badge open"><i></i> Conselho aberto</span>
+            </div>
+            <p>Turma 2º INFO A <span>•</span> 2º Bimestre</p>
+          </div>
+          <button class="primary-button close-council"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Fechar conselho</button>
+        </div>
+
+        <div class="summary-grid">
+          <article class="summary-card">
+            <div class="summary-icon blue"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16v-5M12 16V7M17 16v-8"/></svg></div>
+            <div><span>Média da turma</span><strong>3,8<span>/5</span></strong></div>
+          </article>
+          <article class="summary-card">
+            <div class="summary-icon green"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></div>
+            <div><span>Alunos avaliados</span><strong id="evaluatedCount">28</strong></div>
+          </article>
+          <article class="summary-card">
+            <div class="summary-icon yellow"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+            <div><span>Pendentes</span><strong id="pendingCount">4</strong></div>
+          </article>
+          <article class="summary-card">
+            <div class="summary-icon red"><svg viewBox="0 0 24 24"><path d="M10.3 3.7 2.2 18a2 2 0 0 0 1.8 3h16a2 2 0 0 0 1.8-3L13.7 3.7a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg></div>
+            <div><span>Em atenção</span><strong id="attentionCount">3</strong></div>
+          </article>
+        </div>
+
+        <section class="criteria-section">
+          <div class="section-heading"><h2>Média por critério</h2><span>Escala de 0 a 5</span></div>
+          <div class="criteria-grid" id="criteriaGrid"></div>
+        </section>
+
+        <section class="table-section">
+          <div class="table-toolbar">
+            <div class="filter-tabs" id="filterTabs">
+              <button class="active" data-filter="todos">Todos <span>32</span></button>
+              <button data-filter="avaliado">Avaliados <span>28</span></button>
+              <button data-filter="pendente">Pendentes <span>4</span></button>
+              <button data-filter="atencao">Em atenção <span>3</span></button>
+            </div>
+            <label class="search-box">
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+              <input id="studentSearch" type="search" placeholder="Buscar aluno...">
+            </label>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Aluno</th><th>Média geral</th><th>Situação</th><th>Encaminhamento</th><th>Ação</th></tr></thead>
+              <tbody id="studentTable"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section class="page" id="students"></section>
+      <section class="page" id="evaluations"></section>
+      <section class="page" id="history"></section>
+      <section class="page" id="reports"></section>
+      <section class="page" id="settings"></section>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="studentModal">
+    <div class="modal student-modal" role="dialog" aria-modal="true" aria-labelledby="studentModalTitle">
+      <button class="modal-close" data-close="studentModal" aria-label="Fechar">×</button>
+      <div class="student-modal-header">
+        <div class="student-avatar" id="modalAvatar">CM</div>
+        <div><h2 id="studentModalTitle">Nome do aluno</h2><p id="modalMeta">2º INFO A • 2º Bimestre</p></div>
+        <div class="modal-average"><strong id="modalAverage">4,2</strong><span>Média geral</span></div>
+      </div>
+      <div class="modal-body">
+        <div class="modal-main">
+          <h3>Médias por critério</h3>
+          <div class="criterion-list" id="modalCriteria"></div>
+        </div>
+        <aside class="modal-side">
+          <h3>Observações dos professores</h3>
+          <div id="modalObservations"></div>
+          <h3>Encaminhamento</h3>
+          <select id="referralSelect">
+            <option>Aprovado sem ressalvas</option>
+            <option>Acompanhamento pedagógico</option>
+            <option>Conversa com responsáveis</option>
+            <option>Reforço em disciplina específica</option>
+          </select>
+          <button class="primary-button full" id="saveReferral">Salvar encaminhamento</button>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="evaluationModal">
+    <div class="modal evaluation-modal" role="dialog" aria-modal="true">
+      <button class="modal-close" data-close="evaluationModal" aria-label="Fechar">×</button>
+      <div class="evaluation-header"><span class="student-avatar" id="evalAvatar">CM</span><div><h2 id="evalTitle">Avaliar aluno</h2><p id="evalMeta">2º INFO A • 2º Bimestre</p></div></div>
+      <div class="evaluation-grid" id="evaluationGrid"></div>
+      <label class="observation-label">Observação <textarea id="evaluationObservation" placeholder="Descreva observações relevantes sobre o aluno..."></textarea></label>
+      <div class="modal-actions"><button class="secondary-button" data-close="evaluationModal">Cancelar</button><button class="primary-button" id="saveEvaluation">Salvar avaliação</button></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="confirmModal">
+    <div class="modal confirm-modal" role="dialog" aria-modal="true">
+      <div class="confirm-icon"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+      <h2>Fechar conselho?</h2>
+      <p>Após o fechamento, todas as avaliações e encaminhamentos ficarão somente para consulta.</p>
+      <div class="modal-actions"><button class="secondary-button" data-close="confirmModal">Cancelar</button><button class="danger-button" id="confirmClose">Fechar conselho</button></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"><span>✓</span><p>Operação realizada com sucesso.</p></div>
+  <script src="script.js"></script>
+</body>
+</html>
