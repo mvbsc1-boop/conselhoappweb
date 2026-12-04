@@ -73,17 +73,21 @@
           <div>
             <div class="title-row">
               <h1>Painel do Conselho</h1>
-              <span class="status-badge open"><i></i> Conselho aberto</span>
+              <span class="status-badge open" id="councilStatus"><i></i> Conselho aberto</span>
             </div>
-            <p>Turma 2º INFO A <span>•</span> 2º Bimestre</p>
+            <p id="councilMeta">Turma 2º INFO A <span>•</span> 2º Bimestre</p>
           </div>
-          <button class="primary-button close-council"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Fechar conselho</button>
+          <div class="council-actions">
+            <button class="secondary-button" id="createCouncilButton" type="button" title="Feche o conselho atual antes de criar outro">Criar conselho</button>
+            <button class="primary-button close-council" id="closeCouncilButton" type="button"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Fechar conselho</button>
+          </div>
         </div>
 
+        <div id="councilWorkspace">
         <div class="summary-grid">
           <article class="summary-card">
             <div class="summary-icon blue"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16v-5M12 16V7M17 16v-8"/></svg></div>
-            <div><span>Média da turma</span><strong>3,8<span>/5</span></strong></div>
+            <div><span>Média da turma</span><strong id="classAverage">3,8<span>/5</span></strong></div>
           </article>
           <article class="summary-card">
             <div class="summary-icon green"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></div>
@@ -123,6 +127,12 @@
               <tbody id="studentTable"></tbody>
             </table>
           </div>
+        </section>
+        </div>
+        <section class="empty-section council-empty" id="noOpenCouncil" hidden>
+          <h2>Nenhum conselho aberto</h2>
+          <p>Crie um conselho para iniciar as avaliações e acompanhar os alunos da turma.</p>
+          <button class="primary-button" id="createFirstCouncil" type="button">Criar conselho</button>
         </section>
       </section>
 
@@ -170,6 +180,35 @@
       <div class="evaluation-grid" id="evaluationGrid"></div>
       <label class="observation-label">Observação <textarea id="evaluationObservation" placeholder="Descreva observações relevantes sobre o aluno..."></textarea></label>
       <div class="modal-actions"><button class="secondary-button" data-close="evaluationModal">Cancelar</button><button class="primary-button" id="saveEvaluation">Salvar avaliação</button></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="createCouncilModal">
+    <div class="modal council-modal" role="dialog" aria-modal="true" aria-labelledby="createCouncilTitle">
+      <button class="modal-close" data-close="createCouncilModal" aria-label="Fechar">×</button>
+      <h2 id="createCouncilTitle">Criar conselho</h2>
+      <p>Selecione a turma e o bimestre para iniciar um novo conselho.</p>
+      <form id="createCouncilForm">
+        <label for="councilClass">Turma</label>
+        <select id="councilClass" required>
+          <option value="">Selecione uma turma</option>
+          <option>2º INFO A</option>
+          <option>1º ADM B</option>
+          <option>2º INFO B</option>
+        </select>
+        <label for="councilTerm">Bimestre</label>
+        <select id="councilTerm" required>
+          <option value="">Selecione um bimestre</option>
+          <option>1º Bimestre</option>
+          <option>2º Bimestre</option>
+          <option>3º Bimestre</option>
+          <option>4º Bimestre</option>
+        </select>
+        <div class="modal-actions">
+          <button class="secondary-button" type="button" data-close="createCouncilModal">Cancelar</button>
+          <button class="primary-button" type="submit">Criar conselho</button>
+        </div>
+      </form>
     </div>
   </div>
 

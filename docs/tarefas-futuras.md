@@ -1,1 +1,1 @@
--Ter a funcionalidade de criar um conselho, ou seja, melhorar o fluxo principal.
+-Fluxo principal atualizado: criar, acompanhar e fechar um conselho.

@@ -11,6 +11,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body { margin: 0; font-family: "Inter", sans-serif; color: var(--text); background: var(--bg); font-size: 14px; }
 button, input, select, textarea { font: inherit; }
 button { cursor: pointer; }
@@ -66,6 +67,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
 .primary-button svg { width: 18px; }
 .secondary-button { background: white; color: var(--text); border: 1px solid var(--border); }
 .danger-button { background: var(--red); color: white; }
+.council-actions { display: flex; align-items: center; gap: 8px; }
 .primary-button.full { width: 100%; margin-top: 12px; }
 
 .summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
@@ -169,6 +171,16 @@ tbody tr:hover { background: #fafcff; }
 .confirm-modal h2 { margin: 0 0 8px; }
 .confirm-modal p { color: var(--muted); line-height: 1.5; margin: 0; }
 .confirm-modal .modal-actions { justify-content: center; }
+.council-empty { margin-top: 24px; }
+.council-empty p, .council-modal > p { color: var(--muted); line-height: 1.5; }
+.council-empty .primary-button { margin-top: 10px; }
+.council-modal { width: min(440px, 100%); padding: 26px; }
+.council-modal h2 { margin: 0 38px 6px 0; }
+.council-modal > p { margin: 0 0 20px; }
+.council-modal form { display: flex; flex-direction: column; gap: 8px; }
+.council-modal form label { font-size: 12px; font-weight: 600; margin-top: 5px; }
+.council-modal form select { width: 100%; height: 42px; border: 1px solid var(--border); border-radius: 7px; padding: 0 10px; color: var(--text); background: white; }
+.council-modal .modal-actions { margin-top: 16px; }
 
 .empty-section { background: white; border: 1px solid var(--border); border-radius: 10px; padding: 30px; }
 .placeholder-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
@@ -202,6 +214,8 @@ tbody tr:hover { background: #fafcff; }
   .topbar { height: 64px; }
   .breadcrumb span, .breadcrumb b { display: none; }
   .page-heading { flex-direction: column; gap: 14px; }
+  .council-actions { width: 100%; }
+  .council-actions button { flex: 1; padding-left: 9px; padding-right: 9px; }
   .page-heading h1 { font-size: 22px; }
   .title-row { align-items: flex-start; flex-direction: column; gap: 7px; }
   .summary-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
