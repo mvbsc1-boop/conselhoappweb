@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: conselho-appweb
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: DB_AUTO_CREATE
+        value: "false"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: conselho-postgres
+          property: connectionString
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+
+databases:
+  - name: conselho-postgres
+    databaseName: conselho_classe
+    user: conselho_user
+    plan: 0.1c-256mb
+    region: oregon
+    ipAllowList: []

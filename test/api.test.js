@@ -33,6 +33,8 @@ test("cria a turma do terceiro ano uma única vez e mantém o cadastro após rei
   const context = await setup(t);
   let token = await login(context.baseUrl, "coordenador@conselho.local", "Conselho123!");
   let classes = await request(context.baseUrl, "/classes", { token });
+  assert.equal(classes.body.data.filter((classroom) => classroom.name === "1º Ano").length, 1);
+  assert.equal(classes.body.data.filter((classroom) => classroom.name === "2º Ano").length, 1);
   const thirdYearClasses = classes.body.data.filter((classroom) => classroom.name === "3º Ano");
   assert.equal(thirdYearClasses.length, 1);
   const thirdYearStudents = await request(
@@ -54,6 +56,8 @@ test("cria a turma do terceiro ano uma única vez e mantém o cadastro após rei
   await context.restart();
   token = await login(context.baseUrl, "coordenador@conselho.local", "Conselho123!");
   classes = await request(context.baseUrl, "/classes", { token });
+  assert.equal(classes.body.data.filter((classroom) => classroom.name === "1º Ano").length, 1);
+  assert.equal(classes.body.data.filter((classroom) => classroom.name === "2º Ano").length, 1);
   assert.equal(classes.body.data.filter((classroom) => classroom.name === "3º Ano").length, 1);
   const studentsAfterRestart = await request(
     context.baseUrl,
@@ -78,6 +82,20 @@ test("importa os dados JSON legados para SQLite sem apagar o arquivo original", 
   legacy.classes.push({
     id: "third-year-class",
     name: "3º Ano",
+    active: true,
+    teacherIds: [],
+    createdAt: new Date().toISOString()
+  });
+  legacy.classes.push({
+    id: "first-year-class",
+    name: "1? ADM B",
+    active: true,
+    teacherIds: [],
+    createdAt: new Date().toISOString()
+  });
+  legacy.classes.push({
+    id: "second-year-class",
+    name: "2? INFO A",
     active: true,
     teacherIds: [],
     createdAt: new Date().toISOString()
@@ -117,6 +135,26 @@ test("importa os dados JSON legados para SQLite sem apagar o arquivo original", 
     closedAt: null,
     studentSnapshots: []
   });
+  legacy.councils.push({
+    id: "first-year-council",
+    classId: "first-year-class",
+    schoolYear: 2026,
+    term: 1,
+    status: "open",
+    openedAt: new Date().toISOString(),
+    closedAt: null,
+    studentSnapshots: []
+  });
+  legacy.councils.push({
+    id: "second-year-council",
+    classId: "second-year-class",
+    schoolYear: 2026,
+    term: 1,
+    status: "open",
+    openedAt: new Date().toISOString(),
+    closedAt: null,
+    studentSnapshots: []
+  });
   fs.writeFileSync(legacyJsonPath, JSON.stringify(legacy), "utf8");
 
   const server = createApiServer({ databasePath, legacyJsonPath });
@@ -130,7 +168,15 @@ test("importa os dados JSON legados para SQLite sem apagar o arquivo original", 
   const token = await login(baseUrl, "coordenador@conselho.local", "Conselho123!");
   const classes = await request(baseUrl, "/classes", { token });
   assert.equal(classes.body.data.some((classroom) => classroom.name === "Turma legada"), true);
+  assert.equal(classes.body.data.some((classroom) => classroom.name === "1º Ano"), true);
+  assert.equal(classes.body.data.some((classroom) => classroom.name === "2º Ano"), true);
+  assert.equal(classes.body.data.some((classroom) => classroom.name === "1? ADM B"), false);
+  assert.equal(classes.body.data.some((classroom) => classroom.name === "2? INFO A"), false);
   assert.equal(classes.body.data.some((classroom) => classroom.name === "3º Ano"), true);
+  const firstYearCouncil = await request(baseUrl, "/councils/first-year-council", { token });
+  assert.equal(firstYearCouncil.body.class.name, "1º Ano");
+  const secondYearCouncil = await request(baseUrl, "/councils/second-year-council", { token });
+  assert.equal(secondYearCouncil.body.class.name, "2º Ano");
   const councilStudents = await request(
     baseUrl,
     "/councils/third-year-council/students?pageSize=50",

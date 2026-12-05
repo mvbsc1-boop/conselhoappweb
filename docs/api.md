@@ -20,8 +20,21 @@ npm start
 Com `DB_AUTO_CREATE=true`, o servidor cria o banco `conselho_classe` se ainda não existir e o usuário tiver permissão `CREATEDB`; o Sequelize cria as tabelas e índices necessários. Para um banco já provisionado sem permissão de criação, use `DB_AUTO_CREATE=false`. A senha do PostgreSQL deve ficar somente no `.env`, que não é versionado.
 
 O servidor fica disponível por padrão em `http://127.0.0.1:3000/api/v1`. A interface de login e cadastro fica em `http://127.0.0.1:3000/`.
-Se a interface estiver sendo aberta por um servidor local de desenvolvimento em outra porta, a aplicação tenta novamente pela API na porta `3000` quando esse servidor responder `405`.
-No VS Code, a tarefa `Iniciar API Conselho de Classe` executa `npm start` automaticamente ao abrir a pasta. Na primeira vez, autorize a execução de tarefas automáticas quando o VS Code solicitar. Acesse `http://127.0.0.1:3000/` para abrir a interface.
+
+O Live Server serve apenas os arquivos do front-end; ele não inicia a API nem o PostgreSQL. Para usá-lo, mantenha o PostgreSQL configurado e ativo, inicie a API em um terminal com `npm start` e abra a página pelo Live Server. O front-end local encaminha as chamadas diretamente para `http://127.0.0.1:3000/api/v1`. Alternativamente, abra `http://127.0.0.1:3000/` para servir o front-end e a API pelo mesmo processo.
+
+No VS Code, a tarefa `Iniciar API Conselho de Classe` pode executar `npm start` ao abrir a pasta. Se a conexão falhar, confira o terminal da tarefa e acesse `http://127.0.0.1:3000/health`; a resposta deve indicar `{"status":"ok","database":"connected"}`.
+
+## Deploy no Render pelo Git
+
+O arquivo `render.yaml` configura um Blueprint com a aplicação Node.js e um PostgreSQL persistente. Para publicar:
+
+1. Envie o repositório para o GitHub e, no Render, crie um **Blueprint** conectado a esse repositório.
+2. Revise os recursos definidos por `render.yaml` e confirme a criação. A configuração usa um serviço web gratuito (que pode entrar em suspensão após inatividade) e um plano PostgreSQL pago para evitar a expiração do banco gratuito. Verifique os preços atuais antes de confirmar.
+3. Quando solicitado, informe `ADMIN_EMAIL` e uma senha forte para `ADMIN_PASSWORD`. Essas variáveis criam a conta inicial de coordenação; não use a senha de demonstração em produção.
+4. Após o deploy, abra a URL do serviço Render. A interface e a API usam o mesmo domínio; `/health` verifica a conexão com o banco.
+
+O deploy cria um banco novo e não copia os dados locais. O banco PostgreSQL gratuito do Render expira após 30 dias; não o use para dados que precisam ser mantidos.
 
 Na primeira inicialização sem usuário existente, cria um coordenador:
 

@@ -39,6 +39,11 @@ const THIRD_YEAR_SAMPLE_NAMES = [
   "Natalia Fernandes"
 ];
 
+const yearClassRenames = [
+  { pattern: /^1\?\s*/i, name: "1º Ano" },
+  { pattern: /^2\?\s*/i, name: "2º Ano" }
+];
+
 function hashPassword(password, salt) {
   const actualSalt = salt || crypto.randomBytes(16).toString("hex");
   const hash = crypto.scryptSync(password, actualSalt, 64).toString("hex");
@@ -395,6 +400,25 @@ async function initializeDatabase(sequelize, models, options = {}) {
   await sequelize.sync();
   const imported = await importLegacyJson(models, options.legacyJsonPath);
   const classrooms = await models.Classroom.findAll({ attributes: ["id", "name"] });
+
+  for (const classroom of classrooms) {
+    const rename = yearClassRenames.find(({ pattern }) => pattern.test(classroom.name.trim()));
+    if (rename) {
+      await classroom.update({ name: rename.name });
+    }
+  }
+  for (const { name } of yearClassRenames) {
+    const alreadyExists = classrooms.some(
+      (classroom) => classroom.name.trim().toLocaleLowerCase("pt-BR") === name.toLocaleLowerCase("pt-BR")
+    );
+    if (!alreadyExists) {
+      await models.Classroom.create({
+        id: crypto.randomUUID(),
+        name,
+        active: true
+      });
+    }
+  }
   let thirdYearClass = classrooms.find(
     (classroom) => classroom.name.trim().toLocaleLowerCase("pt-BR") === "3º ano"
   );

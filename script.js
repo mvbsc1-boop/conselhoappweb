@@ -465,12 +465,16 @@ document.querySelectorAll(".nav-item").forEach(item => item.addEventListener("cl
 
 document.getElementById("menuButton").addEventListener("click", () => document.getElementById("sidebar").classList.toggle("open"));
 
-const API_BASE_URL = window.location.protocol === "file:"
-  ? "http://127.0.0.1:3000/api/v1"
-  : `${window.location.origin}/api/v1`;
+const LOCAL_API_BASE_URL = "http://127.0.0.1:3000/api/v1";
 const isLocalDevServer = ["localhost", "127.0.0.1", "::1"].includes(window.location.hostname) &&
   window.location.port !== "3000";
-const LOCAL_API_BASE_URL = "http://127.0.0.1:3000/api/v1";
+const isLocalFrontend = window.location.protocol === "file:" || isLocalDevServer;
+const API_BASE_URL = isLocalFrontend
+  ? LOCAL_API_BASE_URL
+  : `${window.location.origin}/api/v1`;
+const API_CONNECTION_ERROR_MESSAGE = isLocalFrontend
+  ? "API local indisponível. Inicie o servidor com `npm start` e confirme se o PostgreSQL está ativo."
+  : "Não foi possível conectar à API publicada. Verifique se o serviço e o banco estão disponíveis.";
 const ACCESS_TOKEN_KEY = "conselhoAccessToken";
 
 async function apiRequest(route, { method = "GET", token, body } = {}) {
@@ -482,12 +486,7 @@ async function apiRequest(route, { method = "GET", token, body } = {}) {
     },
     body: body ? JSON.stringify(body) : undefined
   };
-  let response = await fetch(`${API_BASE_URL}${route}`, requestOptions);
-  const isNonJsonNotFound = [404, 405].includes(response.status) &&
-    !response.headers.get("content-type")?.includes("application/json");
-  if (isLocalDevServer && isNonJsonNotFound) {
-    response = await fetch(`${LOCAL_API_BASE_URL}${route}`, requestOptions);
-  }
+  const response = await fetch(`${API_BASE_URL}${route}`, requestOptions);
   if (response.status === 204) return null;
   const responseText = await response.text();
   if (!responseText) {
@@ -706,7 +705,7 @@ document.getElementById("loginForm").addEventListener("submit", async event => {
     currentUser = null;
     showAuthMessage(
       error instanceof TypeError
-        ? "Não foi possível conectar à API. Verifique se o servidor e o banco estão disponíveis."
+        ? API_CONNECTION_ERROR_MESSAGE
         : error.message,
       true
     );
@@ -745,7 +744,7 @@ document.getElementById("registerForm").addEventListener("submit", async event =
   } catch (error) {
     showAuthMessage(
       error instanceof TypeError
-        ? "Não foi possível conectar à API. Verifique se o servidor e o banco estão disponíveis."
+        ? API_CONNECTION_ERROR_MESSAGE
         : error.message,
       true
     );
@@ -796,7 +795,7 @@ async function restoreSession() {
     currentUser = null;
     showAuthMessage(
       error instanceof TypeError
-        ? "Não foi possível conectar à API. Verifique se o servidor e o banco estão disponíveis."
+        ? API_CONNECTION_ERROR_MESSAGE
         : error.message,
       true
     );
