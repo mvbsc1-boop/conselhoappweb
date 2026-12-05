@@ -128,6 +128,10 @@
             <p id="councilMeta">Nenhum conselho disponível</p>
           </div>
           <div class="council-actions">
+            <button class="primary-button" id="createCouncilButton" type="button" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              Abrir conselho
+            </button>
             <label class="council-selector" id="councilSelectorContainer" hidden>
               <span>Conselho</span>
               <select id="councilSelector" aria-label="Selecionar conselho"></select>
@@ -184,7 +188,7 @@
         </div>
         <section class="empty-section council-empty" id="noOpenCouncil" hidden>
           <h2>Nenhum conselho disponível</h2>
-          <p>Não há conselhos cadastrados. A coordenação poderá criar o primeiro.</p>
+          <p>Não há conselhos cadastrados. Crie um conselho para começar.</p>
         </section>
       </section>
 

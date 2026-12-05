@@ -133,6 +133,8 @@ async function openStudent(index) {
   document.getElementById("modalMeta").textContent = `${currentCouncil.classroom} • ${currentCouncil.term}`;
   document.getElementById("modalAverage").textContent = formatAverage(detail.average);
   document.getElementById("referralSelect").value = detail.referral?.type || "no_concerns";
+  document.getElementById("referralSelect").disabled = currentCouncil.status !== "open";
+  document.getElementById("saveReferral").hidden = currentCouncil.status !== "open";
   document.getElementById("modalCriteria").innerHTML = criteria.map((criterion, index) => {
     const value = detail.criteriaAverages[criterionKeys[index]];
     const width = value === null ? 0 : value * 20;
@@ -174,8 +176,8 @@ document.querySelectorAll(".modal-backdrop").forEach(backdrop => backdrop.addEve
 }));
 
 document.getElementById("saveReferral").addEventListener("click", async () => {
-  if (!currentCouncil) {
-    showToast("Crie um conselho antes de definir encaminhamentos.");
+  if (!currentCouncil || currentCouncil.status !== "open") {
+    showToast("Só é possível definir encaminhamentos em um conselho aberto.");
     return;
   }
   try {
@@ -214,6 +216,8 @@ function openCreateCouncil() {
   document.getElementById("createCouncilModal").classList.add("open");
 }
 
+document.getElementById("createCouncilButton").addEventListener("click", openCreateCouncil);
+
 document.getElementById("createCouncilForm").addEventListener("submit", async event => {
   event.preventDefault();
   const form = event.currentTarget;
@@ -237,7 +241,7 @@ document.getElementById("createCouncilForm").addEventListener("submit", async ev
       button.classList.toggle("active", button.dataset.filter === "todos")
     );
     await loadCouncilData(token, result.id);
-    showToast("Conselho criado com sucesso.");
+    showToast("Conselho carregado com sucesso.");
   } catch (error) {
     showToast(error.message);
   } finally {
@@ -282,10 +286,6 @@ async function openEvaluation(index) {
   const student = students[index];
   if (!currentCouncil || currentCouncil.status !== "open") {
     showToast("Não é possível avaliar um conselho fechado.");
-    return;
-  }
-  if (!currentUser?.assignedClassIds?.includes(currentCouncil.classId)) {
-    showToast("Você não está associado a esta turma.");
     return;
   }
   const token = sessionStorage.getItem(ACCESS_TOKEN_KEY);
@@ -399,9 +399,7 @@ document.getElementById("history").addEventListener("click", event => {
 function renderEvaluationTable() {
   const table = document.getElementById("evaluationTable");
   if (!table) return;
-  const canEvaluate = currentUser?.role === "teacher" &&
-    currentCouncil?.status === "open" &&
-    currentUser.assignedClassIds?.includes(currentCouncil.classId);
+  const canEvaluate = Boolean(currentUser) && currentCouncil?.status === "open";
   table.innerHTML = students.map((student, index) => `<tr><td><div class="student-cell"><span class="student-avatar">${escapeHtml(student[2])}</span><strong>${escapeHtml(student[0])}</strong></div></td><td><span class="situation ${student[4]}">${situationLabel(student[4])}</span></td><td><span class="average">${formatAverage(student[4] === "pendente" ? null : student[3])}</span></td><td><button class="action-link" data-evaluation="${index}" ${canEvaluate ? "" : "disabled"}>${canEvaluate ? "Avaliar aluno" : "Somente consulta"}</button></td></tr>`).join("");
   const meta = document.getElementById("evaluationCouncilMeta");
   meta.textContent = currentCouncil ? `Turma ${currentCouncil.classroom} • ${currentCouncil.term}` : "Nenhum conselho disponível";
@@ -554,11 +552,8 @@ async function loadCouncilData(token, selectedCouncilId) {
   availableCouncils = councils;
 
   const classSelect = document.getElementById("councilClass");
-  const selectableClasses = currentUser?.role === "coordinator"
-    ? classes
-    : classes.filter(classroom => currentUser?.assignedClassIds?.includes(classroom.id));
   classSelect.innerHTML = '<option value="">Selecione uma turma</option>' +
-    selectableClasses.map(classroom =>
+    classes.map(classroom =>
       `<option value="${escapeHtml(classroom.id)}">${escapeHtml(classroom.name)}</option>`
     ).join("");
 
@@ -657,10 +652,10 @@ async function showAuthenticatedApp(user, token) {
   document.getElementById("profileAvatar").textContent = userInitials;
   document.getElementById("topbarAvatar").textContent = userInitials;
 
-  const isCoordinator = user.role === "coordinator";
+  document.getElementById("createCouncilButton").hidden = false;
   document.getElementById("closeCouncilButton").hidden = true;
-  document.getElementById("referralSelect").disabled = !isCoordinator;
-  document.getElementById("saveReferral").hidden = !isCoordinator;
+  document.getElementById("referralSelect").disabled = false;
+  document.getElementById("saveReferral").hidden = false;
   document.getElementById("settingsUserName").textContent = user.name;
   document.getElementById("settingsUserRole").textContent = roleNames[user.role] || "Usuário";
   document.getElementById("settingsUserEmail").textContent = user.email;

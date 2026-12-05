@@ -4,6 +4,41 @@ const path = require("node:path");
 const { Client } = require("pg");
 const { DataTypes, Sequelize } = require("sequelize");
 
+const THIRD_YEAR_SAMPLE_NAMES = [
+  "Alice Almeida",
+  "Amanda Barros",
+  "Ana Beatriz Costa",
+  "Andre Felipe Dantas",
+  "Beatriz Oliveira",
+  "Bernardo Souza",
+  "Bianca Ferreira",
+  "Bruno Carvalho",
+  "Camila Ribeiro",
+  "Carlos Eduardo Lima",
+  "Carolina Martins",
+  "Caua Rodrigues",
+  "Daniel Ferreira",
+  "Davi Henrique Alves",
+  "Eduarda Nascimento",
+  "Eduardo Melo",
+  "Elisa Fernandes",
+  "Felipe Araujo",
+  "Fernanda Lopes",
+  "Gabriel Costa",
+  "Giovanna Moreira",
+  "Gustavo Santos",
+  "Heitor Almeida",
+  "Helena Barros",
+  "Isabela Ribeiro",
+  "Joao Pedro Lima",
+  "Julia Carvalho",
+  "Kaua Oliveira",
+  "Larissa Martins",
+  "Lucas Ferreira",
+  "Mariana Souza",
+  "Natalia Fernandes"
+];
+
 function hashPassword(password, salt) {
   const actualSalt = salt || crypto.randomBytes(16).toString("hex");
   const hash = crypto.scryptSync(password, actualSalt, 64).toString("hex");
@@ -359,6 +394,80 @@ async function initializeDatabase(sequelize, models, options = {}) {
   await sequelize.authenticate();
   await sequelize.sync();
   const imported = await importLegacyJson(models, options.legacyJsonPath);
+  const classrooms = await models.Classroom.findAll({ attributes: ["id", "name"] });
+  let thirdYearClass = classrooms.find(
+    (classroom) => classroom.name.trim().toLocaleLowerCase("pt-BR") === "3º ano"
+  );
+  if (!thirdYearClass) {
+    thirdYearClass = await models.Classroom.create({
+      id: crypto.randomUUID(),
+      name: "3º Ano",
+      active: true
+    });
+  }
+  const thirdYearStudents = await models.Student.findAll({
+    where: { classId: thirdYearClass.id },
+    order: [["name", "ASC"]]
+  });
+  const hasLegacySampleRoster = thirdYearStudents.length > 0 &&
+    thirdYearStudents.length <= THIRD_YEAR_SAMPLE_NAMES.length &&
+    thirdYearStudents.every((student) => /^Estudante Exemplo \d{2}$/.test(student.name));
+  if (thirdYearStudents.length === 0 || hasLegacySampleRoster) {
+    await sequelize.transaction(async (transaction) => {
+      const students = [];
+      for (let index = 0; index < thirdYearStudents.length; index += 1) {
+        const student = thirdYearStudents[index];
+        const name = THIRD_YEAR_SAMPLE_NAMES[index];
+        await student.update({ name }, { transaction });
+        students.push(student);
+      }
+      const newStudents = await models.Student.bulkCreate(
+        THIRD_YEAR_SAMPLE_NAMES.slice(students.length).map((name) => ({
+          id: crypto.randomUUID(),
+          name,
+          classId: thirdYearClass.id,
+          active: true
+        })),
+        { transaction }
+      );
+      students.push(...newStudents);
+
+      const openCouncils = await models.Council.findAll({
+        where: { classId: thirdYearClass.id, status: "open" },
+        attributes: ["id"],
+        transaction
+      });
+      if (openCouncils.length) {
+        const councilIds = openCouncils.map((council) => council.id);
+        const studentIds = students.map((student) => student.id);
+        for (const student of students) {
+          await models.CouncilStudent.update(
+            { name: student.name, active: true },
+            { where: { councilId: councilIds, studentId: student.id }, transaction }
+          );
+        }
+        const existingSnapshots = await models.CouncilStudent.findAll({
+          where: { councilId: councilIds, studentId: studentIds },
+          attributes: ["councilId", "studentId"],
+          transaction
+        });
+        const existingSnapshotKeys = new Set(
+          existingSnapshots.map((snapshot) => `${snapshot.councilId}:${snapshot.studentId}`)
+        );
+        const snapshots = openCouncils.flatMap((council) => students
+          .filter((student) => !existingSnapshotKeys.has(`${council.id}:${student.id}`))
+          .map((student) => ({
+            councilId: council.id,
+            studentId: student.id,
+            name: student.name,
+            active: true
+          })));
+        if (snapshots.length) {
+          await models.CouncilStudent.bulkCreate(snapshots, { transaction });
+        }
+      }
+    });
+  }
   if (imported) return;
   if (await models.User.count()) return;
 

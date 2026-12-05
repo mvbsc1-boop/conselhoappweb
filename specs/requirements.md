@@ -16,7 +16,7 @@ O sistema deve permitir que o usuário visualize as turmas disponíveis de acord
 
 ### RF04 — Abertura do conselho
 
-O sistema deve permitir que o coordenador abra um conselho selecionando uma turma e um bimestre.
+O sistema deve permitir que qualquer usuário autenticado abra um conselho selecionando uma turma e um bimestre.
 
 Os bimestres disponíveis são:
 
@@ -34,7 +34,7 @@ O sistema deve apresentar o status do conselho, que poderá ser:
 
 ### RF06 — Avaliação dos alunos
 
-O sistema deve permitir que o professor avalie os alunos das turmas em que leciona.
+O sistema deve permitir que qualquer usuário autenticado avalie os alunos da turma selecionada em um conselho aberto.
 
 Cada avaliação deve conter uma nota de 0 a 5 para cada um dos sete critérios e uma observação opcional.
 
@@ -54,11 +54,11 @@ Os critérios não podem ser cadastrados ou alterados pelos usuários.
 
 ### RF08 — Edição de avaliação
 
-O professor deve poder editar sua avaliação enquanto o conselho estiver aberto.
+O usuário autenticado deve poder editar sua avaliação enquanto o conselho estiver aberto.
 
 ### RF09 — Restrição de avaliação
 
-O sistema deve permitir apenas uma avaliação de cada professor para cada aluno dentro de um mesmo conselho.
+O sistema deve permitir apenas uma avaliação de cada usuário para cada aluno dentro de um mesmo conselho.
 
 ### RF10 — Fechamento e bloqueio
 
@@ -121,7 +121,7 @@ O sistema deve reunir na ficha do aluno as observações registradas pelos profe
 
 ### RF20 — Encaminhamento
 
-O sistema deve permitir que o coordenador defina um encaminhamento para cada aluno.
+O sistema deve permitir que qualquer usuário autenticado defina um encaminhamento para cada aluno enquanto o conselho estiver aberto.
 
 As opções devem ser:
 
@@ -136,7 +136,7 @@ Cada aluno poderá possuir somente um encaminhamento por conselho.
 
 ### RF22 — Fechamento do conselho
 
-O sistema deve permitir que somente o coordenador feche um conselho.
+O sistema deve permitir que qualquer usuário autenticado feche um conselho.
 
 Antes do fechamento, o sistema deve solicitar uma confirmação.
 
@@ -150,20 +150,21 @@ O usuário deve poder visualizar as informações de conselhos anteriores, inclu
 
 ### RF25 — Permissões do professor
 
-Qualquer conta autenticada pode fechar um conselho aberto.
+Qualquer conta autenticada pode avaliar alunos, definir encaminhamentos e fechar um conselho aberto.
 
 O professor deve poder:
 
+* Abrir e fechar conselhos;
 * Visualizar as turmas em que leciona;
 * Visualizar os alunos dessas turmas;
 * Avaliar os alunos;
 * Editar suas próprias avaliações enquanto o conselho estiver aberto;
+* Definir encaminhamentos enquanto o conselho estiver aberto;
 
 O professor não deve poder:
 
-* Definir encaminhamentos;
 * Alterar avaliações de outros professores;
-* Avaliar alunos de turmas em que não leciona.
+* Alterar avaliações criadas por outros usuários.
 
 ### RF26 — Permissões do coordenador
 
@@ -307,7 +308,7 @@ Após o fechamento do conselho, todas as avaliações ficam somente para leitura
 
 ### RN06 — Encaminhamento
 
-O encaminhamento é definido exclusivamente pelo coordenador e deve ser uma escolha única por aluno.
+Qualquer usuário autenticado pode definir um encaminhamento enquanto o conselho estiver aberto; cada aluno deve ter somente um encaminhamento por conselho.
 
 ### RN07 — Critérios fixos
 

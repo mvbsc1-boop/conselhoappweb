@@ -21,6 +21,7 @@ Com `DB_AUTO_CREATE=true`, o servidor cria o banco `conselho_classe` se ainda n�
 
 O servidor fica disponível por padrão em `http://127.0.0.1:3000/api/v1`. A interface de login e cadastro fica em `http://127.0.0.1:3000/`.
 Se a interface estiver sendo aberta por um servidor local de desenvolvimento em outra porta, a aplicação tenta novamente pela API na porta `3000` quando esse servidor responder `405`.
+No VS Code, a tarefa `Iniciar API Conselho de Classe` executa `npm start` automaticamente ao abrir a pasta. Na primeira vez, autorize a execução de tarefas automáticas quando o VS Code solicitar. Acesse `http://127.0.0.1:3000/` para abrir a interface.
 
 Na primeira inicialização sem usuário existente, cria um coordenador:
 
@@ -30,6 +31,7 @@ Na primeira inicialização sem usuário existente, cria um coordenador:
 Configure `ADMIN_EMAIL` e `ADMIN_PASSWORD` antes da primeira inicialização para substituir essa conta. O servidor usa `HOST=127.0.0.1` por padrão; altere a senha de demonstração antes de expor o serviço.
 
 O servidor importa automaticamente os dados de `data/database.json`, caso esse arquivo da versão anterior exista e as tabelas ainda não contenham usuários. O arquivo legado é preservado.
+Se a turma `3º Ano` ainda não existir, a inicialização a cria com 32 nomes fictícios de exemplo em ordem alfabética. A lista só é inserida se a turma ainda não tiver alunos; os antigos registros `Estudante Exemplo` são atualizados para esses nomes.
 
 Para executar os testes automatizados:
 
@@ -65,15 +67,15 @@ Respostas que alteram recursos devem enviar `Cache-Control: no-store`. Respostas
 
 | Ação | Coordenador (`coordinator`) | Professor (`teacher`) |
 | --- | --- | --- |
-| Consultar turmas | Turmas da escola | Turmas atribuídas ao professor |
+| Consultar turmas | Todas as turmas | Todas as turmas |
 | Criar/editar turma e aluno | Sim | Não |
-| Abrir conselho | Sim | Não |
+| Abrir conselho | Sim | Sim |
 | Fechar conselho | Sim | Sim |
-| Consultar painel | Sim | Dados agregados das turmas atribuídas |
-| Consultar ficha e avaliações consolidadas | Sim | Apenas a própria avaliação; não acessa avaliações de outros professores |
-| Criar/editar avaliação | Não | Apenas a própria avaliação, para turma atribuída e conselho aberto |
-| Definir encaminhamento | Sim | Não |
-| Consultar histórico | Sim | Apenas turmas atribuídas |
+| Consultar painel | Sim | Sim |
+| Consultar ficha e avaliações consolidadas | Sim | Sim |
+| Criar/editar avaliação | Sim, para conselho aberto | Sim, para conselho aberto |
+| Definir encaminhamento | Sim, para conselho aberto | Sim, para conselho aberto |
+| Consultar histórico | Sim | Sim |
 
 O perfil e o usuário são obtidos do token, nunca aceitos como autoridade a partir do corpo da requisição. IDs de recursos são sempre verificados contra as turmas que o usuário pode acessar.
 
@@ -130,7 +132,7 @@ Na rota de alunos do conselho, `status` aceita `evaluated`, `pending` ou `attent
 | Método e rota | Acesso | Finalidade |
 | --- | --- | --- |
 | `GET /councils` | Autenticado | Listar todos os conselhos; filtros `classId`, `schoolYear`, `term`, `status`, `page`, `pageSize` |
-| `POST /councils` | Coordenador | Abrir conselho para turma, ano letivo e bimestre |
+| `POST /councils` | Autenticado | Abrir conselho ou retornar o existente para turma, ano letivo e bimestre |
 | `GET /councils/{councilId}` | Autenticado | Consultar metadados/status do conselho |
 | `GET /councils/{councilId}/dashboard` | Autenticado | Obter resumo, médias e contagens do painel |
 | `GET /councils/{councilId}/students` | Autenticado | Listar alunos com médias, situação e encaminhamento; mesmos filtros de busca e paginação |
@@ -144,10 +146,10 @@ Na rota de alunos do conselho, `status` aceita `evaluated`, `pending` ou `attent
 | Método e rota | Acesso | Finalidade |
 | --- | --- | --- |
 | `GET /councils/{councilId}/students/{studentId}/evaluations` | Autenticado | Listar avaliações do aluno no conselho |
-| `GET /councils/{councilId}/students/{studentId}/my-evaluation` | Professor autorizado | Consultar sua avaliação; `404` se ainda não existir |
-| `PUT /councils/{councilId}/students/{studentId}/my-evaluation` | Professor autorizado | Criar ou substituir a própria avaliação enquanto aberto |
+| `GET /councils/{councilId}/students/{studentId}/my-evaluation` | Autenticado | Consultar sua avaliação; `404` se ainda não existir |
+| `PUT /councils/{councilId}/students/{studentId}/my-evaluation` | Autenticado | Criar ou substituir a própria avaliação enquanto aberto |
 
-O `PUT` usa o usuário autenticado como professor e funciona como upsert de um único recurso por professor/aluno/conselho. O cliente não informa `teacherId` nem os IDs dos critérios. O professor precisa estar associado à turma para consultar ou alterar sua própria avaliação.
+O `PUT` usa o usuário autenticado como autor e funciona como upsert de um único recurso por usuário/aluno/conselho. O cliente não informa `teacherId` nem os IDs dos critérios. Qualquer usuário autenticado pode avaliar alunos enquanto o conselho estiver aberto.
 
 Como o cadastro é público, qualquer conta autenticada pode consultar todas as turmas, alunos, conselhos, avaliações e observações. Isso pode expor dados pessoais de estudantes; mantenha o servidor restrito ao público autorizado e não o exponha à internet sem implementar controles de acesso apropriados.
 
@@ -155,8 +157,8 @@ Como o cadastro é público, qualquer conta autenticada pode consultar todas as 
 
 | Método e rota | Acesso | Finalidade |
 | --- | --- | --- |
-| `PUT /councils/{councilId}/students/{studentId}/referral` | Coordenador | Criar ou substituir o encaminhamento único |
-| `GET /councils/{councilId}/reports` | Coordenador ou professor autorizado | Consultar agregados do conselho |
+| `PUT /councils/{councilId}/students/{studentId}/referral` | Autenticado | Criar ou substituir o encaminhamento único enquanto aberto |
+| `GET /councils/{councilId}/reports` | Autenticado | Consultar agregados do conselho |
 
 `GET /reports` não é necessário para obter os indicadores do conselho atual; use `/dashboard`. A rota de relatórios fornece os mesmos agregados para relatórios e exportação futura no próprio front-end, sem gerar documentos.
 
@@ -315,7 +317,7 @@ Listagens paginadas usam:
 2. O front-end envia `POST /auth/login` com `email` e `password`.
 3. A API valida as credenciais e retorna `accessToken`, `tokenType` (`Bearer`), `expiresIn` e `user`.
 4. O front-end envia o token em `GET /auth/me` e `GET /classes`.
-5. Coordenador abre o conselho desejado ou consulta `GET /councils?status=open`; professor vê somente os conselhos das turmas atribuídas.
+5. Qualquer usuário autenticado pode abrir um conselho ou consultar `GET /councils?status=open`.
 6. O front-end carrega painel e lista de alunos com as rotas correspondentes.
 
 Exemplo de cadastro público:
@@ -380,27 +382,27 @@ Corpo:
 }
 ```
 
-### C. Avaliação do aluno (professor)
+### C. Avaliação do aluno (usuário autenticado)
 
-1. Listar turmas/conselhos permitidos e abrir um conselho com status `open`.
+1. Abrir um conselho com status `open`.
 2. Consultar os alunos com `GET /councils/{councilId}/students`.
 3. Consultar avaliação própria com `GET .../my-evaluation`; `404` significa que ainda não foi criada.
 4. Enviar os sete valores e observação com `PUT .../my-evaluation`.
-5. A API verifica vínculo do professor com a turma, status do conselho e valores obrigatórios.
-6. A API cria ou atualiza somente a avaliação daquele professor/aluno/conselho e retorna `200 OK`.
+5. A API verifica autenticação, status do conselho e valores obrigatórios.
+6. A API cria ou atualiza somente a avaliação daquele usuário/aluno/conselho e retorna `200 OK`.
 7. Médias, status e painel são recalculados a partir das avaliações salvas.
 
-### D. Ficha e encaminhamento (coordenador)
+### D. Ficha e encaminhamento (usuário autenticado)
 
 1. Abrir `GET /councils/{councilId}/students/{studentId}` para consultar médias e observações.
 2. Enviar `PUT /councils/{councilId}/students/{studentId}/referral` com uma opção permitida.
 3. A API cria ou substitui o único encaminhamento daquele aluno naquele conselho e retorna o valor atualizado.
 4. Recarregar a ficha ou atualizar o encaminhamento localmente a partir da resposta.
 
-### E. Fechamento e histórico (coordenador)
+### E. Fechamento e histórico (usuário autenticado)
 
 1. Solicitar confirmação no front-end antes de enviar `POST /councils/{councilId}/close`.
-2. A API autoriza somente coordenadores e faz a transição atômica de `open` para `closed`, registrando `closedAt`.
+2. A API exige autenticação e faz a transição atômica de `open` para `closed`, registrando `closedAt`.
 3. Após fechar, qualquer tentativa de alterar avaliação ou encaminhamento retorna `409 COUNCIL_CLOSED`.
 4. Listar conselhos fechados com `GET /councils?status=closed&schoolYear=2026`.
 5. Abrir o conselho pelo ID e consultar painel, ficha e avaliações sem permitir alterações.
@@ -480,7 +482,6 @@ Códigos de domínio previstos:
 | `INVALID_CREDENTIALS` | `401` | E-mail ou senha inválidos |
 | `FORBIDDEN` | `403` | Ação não permitida para o perfil |
 | `VALIDATION_ERROR` | `422` | Campo obrigatório, enum ou nota inválida |
-| `COUNCIL_ALREADY_EXISTS` | `409` | Já existe conselho para turma/ano/bimestre |
 | `COUNCIL_CLOSED` | `409` | Recurso não pode ser alterado após fechamento |
 | `COUNCIL_ALREADY_CLOSED` | `409` | Conselho já foi fechado |
 | `CLASS_ASSIGNMENT_REQUIRED` | `403` | Professor não está atribuído à turma |

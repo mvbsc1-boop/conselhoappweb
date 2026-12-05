@@ -193,15 +193,6 @@ function createApiServer(options = {}) {
     return links.map((link) => link.teacherId);
   }
 
-  async function requireTeacherAssignment(user, classroom) {
-    const assigned = user.role === "teacher" && await models.ClassTeacher.count({
-      where: { classId: classroom.id, teacherId: user.id }
-    });
-    if (!assigned) {
-      fail(403, "CLASS_ASSIGNMENT_REQUIRED", "Você precisa estar associado a esta turma para editar avaliações.");
-    }
-  }
-
   async function getAccessibleCouncil(councilId) {
     const council = await getById(models.Council, councilId, "Conselho");
     const classroom = await getById(models.Classroom, council.classId, "Turma");
@@ -701,13 +692,13 @@ function createApiServer(options = {}) {
           return sendJson(response, 200, paginated(results, url));
         }
         if (segments.length === 3 && request.method === "POST") {
-          await requireCoordinator(auth.user);
           const classId = requiredString(body.classId, "classId", 36);
           const classroom = await getById(models.Classroom, classId, "Turma");
           const schoolYear = parseInteger(body.schoolYear, "schoolYear", 2000, 2100);
           const term = parseInteger(body.term, "term", 1, 4);
-          if (await models.Council.findOne({ where: { classId, schoolYear, term } })) {
-            fail(409, "COUNCIL_ALREADY_EXISTS", "Já existe conselho para esta turma, ano e bimestre.");
+          const existingCouncil = await models.Council.findOne({ where: { classId, schoolYear, term } });
+          if (existingCouncil) {
+            return sendJson(response, 200, await publicCouncil(existingCouncil));
           }
           const council = await sequelize.transaction(async (transaction) => {
             const created = await models.Council.create({
@@ -799,10 +790,6 @@ function createApiServer(options = {}) {
               });
             }
             if (action === "my-evaluation" && ["GET", "PUT"].includes(request.method)) {
-              if (auth.user.role !== "teacher") {
-                fail(403, "FORBIDDEN", "Somente professores podem acessar a própria avaliação.");
-              }
-              await requireTeacherAssignment(auth.user, classroom);
               let evaluation = await models.Evaluation.findOne({
                 where: { councilId: council.id, studentId: student.id, teacherId: auth.user.id }
               });
@@ -867,7 +854,6 @@ function createApiServer(options = {}) {
               });
             }
             if (action === "referral" && request.method === "PUT") {
-              await requireCoordinator(auth.user);
               requireOpenCouncil(council);
               if (!REFERRAL_TYPES.has(body.type)) {
                 fail(422, "VALIDATION_ERROR", "Encaminhamento inválido.", [
