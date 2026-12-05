@@ -902,7 +902,7 @@ function createApiServer(options = {}) {
 }
 
 if (require.main === module) {
-  const host = process.env.HOST || "127.0.0.1";
+  const host = process.env.HOST || "0.0.0.0";
   const port = parseInteger(process.env.PORT || "3000", "PORT", 1, 65535);
   const server = createApiServer();
   server.ready.then(() => {
